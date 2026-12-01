@@ -6,8 +6,8 @@
     .register-card.case-card.case-select-card {
         max-width: {{ $cases->count() >= 3 ? '980px' : '820px' }};
         height: auto;
-        max-height: 95dvh;
-        overflow: hidden;
+        max-height: none;
+        overflow: visible;
     }
     .case-select-card .logo-img {
         height: clamp(44px, 6.2dvh, 58px);
@@ -17,8 +17,7 @@
         flex-direction: column;
         gap: clamp(10px, 1.8dvh, 16px);
         padding-top: clamp(12px, 2dvh, 18px);
-        overflow-y: auto;
-        overflow-x: hidden;
+        overflow: visible;
     }
     .case-grid {
         display: grid;
@@ -149,7 +148,8 @@
             max-width: {{ $cases->count() >= 3 ? 'min(1160px, 92vw)' : 'min(1040px, 92vw)' }};
             height: auto;
             min-height: min(560px, 92dvh);
-            max-height: 94dvh;
+            max-height: none;
+            overflow: visible;
             padding: 24px 38px;
         }
         .case-select-card .logo-img {
@@ -196,7 +196,8 @@
     @media (max-width: 640px) {
         .register-card.case-card.case-select-card {
             height: auto;
-            max-height: 97dvh;
+            max-height: none;
+            overflow: visible;
             padding: 12px 14px;
         }
         .case-select-card .logo-img {

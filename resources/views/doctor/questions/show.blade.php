@@ -6,9 +6,9 @@
     #qaStageWrap {
         display: flex;
         flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
     }
     #qaStageWrap[hidden] {
         display: none !important;

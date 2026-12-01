@@ -5,10 +5,10 @@
 <style>
     .register-card.case-card.case-brief-card {
         max-width: min(1020px, 90vw);
-        height: min(780px, 92dvh);
-        max-height: 92dvh;
+        height: auto;
+        max-height: none;
         padding: clamp(10px, 1.8dvh, 22px) clamp(16px, 3.2vw, 38px);
-        overflow: hidden;
+        overflow: visible;
     }
     .case-brief-card .form-header {
         gap: clamp(3px, 0.5dvh, 6px);
@@ -25,36 +25,35 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        flex: 1;
-        min-height: 0;
+        flex: 0 0 auto;
+        min-height: auto;
         padding-top: clamp(6px, 1.1dvh, 12px);
-        overflow: hidden;
+        overflow: visible;
     }
     .case-brief-card .case-body {
         display: flex;
         flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
         padding-right: 0;
         gap: clamp(6px, 1.1dvh, 10px);
     }
     .case-slides-viewport {
-        flex: 1;
-        min-height: 0;
+        flex: 0 0 auto;
+        min-height: auto;
         display: flex;
         flex-direction: column;
-        overflow: hidden;
+        overflow: visible;
     }
     .case-slide {
         display: none;
         flex-direction: column;
         gap: clamp(6px, 1.1dvh, 10px);
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
-        padding-right: 6px;
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
+        padding-right: 0;
     }
     .case-slide.is-active {
         display: flex;
@@ -201,9 +200,9 @@
     #qaStageWrap {
         display: flex;
         flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
     }
     #qaStageWrap[hidden] {
         display: none !important;
@@ -284,9 +283,10 @@
     @media (min-width: 769px) {
         .register-card.case-card.case-brief-card {
             max-width: min(1080px, 92vw);
-            height: min(820px, 94dvh);
-            max-height: 94dvh;
-            padding: 20px 38px;
+            height: auto;
+            max-height: none;
+            overflow: visible;
+            padding: 24px 38px;
         }
         .case-brief-card .logo-img {
             height: 52px;
@@ -356,8 +356,9 @@
     @media (min-width: 1600px) and (min-height: 900px) {
         .register-card.case-card.case-brief-card {
             max-width: min(1160px, 86vw);
-            height: min(880px, 91dvh);
-            max-height: 91dvh;
+            height: auto;
+            max-height: none;
+            overflow: visible;
             padding: 26px 46px;
         }
         .case-brief-card .header-title-group h1 {
@@ -393,9 +394,10 @@
     @media (max-height: 760px) and (min-width: 769px) {
         .register-card.case-card.case-brief-card {
             max-width: min(1080px, 92vw);
-            height: min(820px, 95dvh);
-            max-height: 95dvh;
-            padding: 16px 34px;
+            height: auto;
+            max-height: none;
+            overflow: visible;
+            padding: 18px 34px;
         }
         .clinical-table tbody td {
             padding: 5.5px 14px;
@@ -408,9 +410,10 @@
 
     @media (max-width: 600px) {
         .register-card.case-card.case-brief-card {
-            height: 97dvh;
-            max-height: 97dvh;
-            padding: 10px 13px;
+            height: auto;
+            max-height: none;
+            overflow: visible;
+            padding: 12px 13px;
         }
         .case-brief-card .logo-img {
             height: 32px;
@@ -636,8 +639,14 @@
         openInstructionsBtn.style.setProperty('display', isLast ? 'flex' : 'none', 'important');
     }
 
-    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
-    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+    prevBtn.addEventListener('click', () => {
+        renderSlide(currentIndex - 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+        renderSlide(currentIndex + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
     openInstructionsBtn.addEventListener('click', () => {
         instructionsPopup.classList.add('visible');
     });
@@ -660,8 +669,9 @@
                 qaStageWrap.hidden = false;
                 qaStageWrap.style.display = 'flex';
             }
+            window.scrollTo(0, 0);
             const firstInput = qaStageWrap?.querySelector('input, textarea');
-            if (firstInput) firstInput.focus();
+            if (firstInput) firstInput.focus({ preventScroll: true });
         });
     }
 
