@@ -20,8 +20,7 @@ class QuestionController extends Controller
             ->orderBy('case_number')
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return view('admin.questions.index', compact('questions', 'caseFilter'));
     }
