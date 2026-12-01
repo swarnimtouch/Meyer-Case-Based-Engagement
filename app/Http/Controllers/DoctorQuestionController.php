@@ -6,6 +6,7 @@ use App\Models\CaseStudy;
 use App\Models\DoctorResponse;
 use App\Models\Question;
 use App\Models\SiteSetting;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,7 +51,7 @@ class DoctorQuestionController extends Controller
         return view('doctor.questions.show', compact('doctor', 'caseStudy', 'caseNumber', 'question', 'total', 'answered', 'isComplete') + $this->branding());
     }
 
-    public function store(Request $request, Question $question): RedirectResponse
+    public function store(Request $request, Question $question): RedirectResponse|JsonResponse
     {
         abort_unless($question->status === 'active', 404);
 
@@ -58,7 +59,9 @@ class DoctorQuestionController extends Controller
         $caseNumber = (int) ($request->session()->get('assessment_case_number') ?: $doctor->selected_case ?: $question->case_number);
 
         if ($question->case_number !== $caseNumber) {
-            return to_route('doctor.questions');
+            return $request->expectsJson()
+                ? response()->json(['redirect' => route('doctor.questions')], 409)
+                : to_route('doctor.questions');
         }
 
         if ($doctor->selected_case !== $caseNumber) {
@@ -66,6 +69,10 @@ class DoctorQuestionController extends Controller
         }
 
         if ($doctor->responses()->where('question_id', $question->id)->exists()) {
+            if ($request->expectsJson()) {
+                return $this->jsonProgressResponse($request, $doctor, $caseNumber);
+            }
+
             return to_route('doctor.questions')->with('message', 'You have already answered that question.');
         }
 
@@ -95,7 +102,47 @@ class DoctorQuestionController extends Controller
             'answered_at' => now(),
         ]);
 
+        if ($request->expectsJson()) {
+            return $this->jsonProgressResponse($request, $doctor, $caseNumber);
+        }
+
         return to_route('doctor.questions');
+    }
+
+    private function jsonProgressResponse(Request $request, mixed $doctor, int $caseNumber): JsonResponse
+    {
+        $answeredIds = $doctor->responses()->pluck('question_id');
+        $nextQuestion = Question::query()
+            ->where('case_number', $caseNumber)
+            ->where('status', 'active')
+            ->whereNotIn('id', $answeredIds)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->first();
+
+        $total = Question::where('case_number', $caseNumber)->where('status', 'active')->count();
+        $answered = $doctor->responses()
+            ->whereHas('question', fn ($query) => $query->where('case_number', $caseNumber)->where('status', 'active'))
+            ->count();
+        $isComplete = $total > 0 && ! $nextQuestion;
+
+        if ($isComplete) {
+            $request->session()->forget(['assessment_doctor_id', 'assessment_case_number']);
+        }
+
+        return response()->json([
+            'answered' => $answered,
+            'total' => $total,
+            'is_complete' => $isComplete,
+            'next_question' => $nextQuestion ? [
+                'id' => $nextQuestion->id,
+                'question_title' => $nextQuestion->question_title,
+                'question_text' => $nextQuestion->question_text,
+                'answer_type' => $nextQuestion->answer_type,
+                'options' => $nextQuestion->options ?? [],
+                'submit_url' => route('doctor.questions.store', $nextQuestion),
+            ] : null,
+        ]);
     }
 
     private function checkAnswer(array $answer, ?array $correct): ?bool

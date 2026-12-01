@@ -717,41 +717,41 @@ label.error {
   }
 }
 
-/* Compact Form Sizing for Short / Small Laptop Screens (No Scrolling) */
+/* Comfortable Laptop Sizing (Small & Medium Laptops) */
 @media (max-height: 760px) and (min-width: 769px) {
   body.auth-bg-page .page-wrapper {
-    padding: 8px 16px;
+    padding: 8px 18px;
   }
 
   body.auth-bg-page .register-card {
-    max-width: 435px;
-    max-height: 95dvh;
-    padding: 12px 24px;
+    max-width: 490px;
+    max-height: 96dvh;
+    padding: 18px 32px;
   }
 
   body.auth-bg-page .register-card.register-form-card {
-    max-width: 700px;
-    min-height: min(560px, 92dvh);
-    max-height: 95dvh;
-    padding: 18px 32px;
+    max-width: min(860px, 92vw);
+    min-height: min(610px, 94dvh);
+    max-height: 96dvh;
+    padding: 20px 38px;
     justify-content: space-between;
   }
 
   body.auth-bg-page .form-header {
-    gap: 5px;
+    gap: 6px;
     padding-bottom: 10px;
   }
 
   body.auth-bg-page .logo-img {
-    height: clamp(64px, 10.5dvh, 84px);
+    height: clamp(72px, 11.5dvh, 92px);
   }
 
   body.auth-bg-page .header-title-group h1 {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   body.auth-bg-page .header-title-group p {
-    font-size: 12.5px;
+    font-size: 13.5px;
     margin-top: 2px;
   }
 
@@ -765,46 +765,50 @@ label.error {
   }
 
   body.auth-bg-page .register-form-card .form-list {
-    gap: 8px 16px;
+    gap: 8px 18px;
   }
 
   body.auth-bg-page .form-group label {
-    font-size: 12px;
+    font-size: 13px;
     margin-bottom: 4px;
   }
 
   body.auth-bg-page .form-control,
   body.auth-bg-page .select2-container .select2-selection--single {
-    height: 36px;
-    font-size: 13px;
+    height: 39px;
+    font-size: 14px;
   }
 
   body.auth-bg-page .select2-container .select2-selection--single .select2-selection__rendered {
-    line-height: 33px;
-    font-size: 13px;
+    line-height: 36px;
+    font-size: 14px;
   }
 
   body.auth-bg-page .input-wrapper i.field-icon {
-    font-size: 12.5px;
+    font-size: 13.5px;
   }
 
   body.auth-bg-page .error-slot {
-    min-height: 13px;
+    min-height: 14px;
     margin-top: 2px;
+  }
+
+  body.auth-bg-page label.error {
+    font-size: 11.5px;
   }
 
   body.auth-bg-page .form-footer {
     margin-top: 6px;
-    gap: 7px;
+    gap: 8px;
   }
 
   body.auth-bg-page .btn-submit {
-    height: 40px;
-    font-size: 13.5px;
+    height: 43px;
+    font-size: 14.5px;
   }
 
   body.auth-bg-page .footer-note {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -1432,25 +1436,25 @@ table.dataTable tbody tr:hover {
 
 /* Centered Registration Card (2 columns per row) */
 .register-card.register-form-card {
-  max-width: 720px;
+  max-width: min(860px, 92vw);
 }
 
 .register-form-card .partner-logo-fertivision {
-  height: clamp(32px, 4.8dvh, 52px);
+  height: clamp(34px, 5dvh, 54px);
 }
 
 .register-form-card .partner-logo-ifs {
-  height: clamp(42px, 6.2dvh, 66px);
+  height: clamp(44px, 6.4dvh, 68px);
 }
 
 .register-form-card .bottom-logo-img {
-  height: clamp(70px, 9.8dvh, 106px);
+  height: clamp(72px, 10dvh, 108px);
 }
 
 .register-form-card .form-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.3dvh, 14px) clamp(14px, 2vw, 20px);
+  gap: clamp(8px, 1.3dvh, 14px) clamp(14px, 2vw, 22px);
 }
 
 @media (max-width: 600px) {
@@ -1467,38 +1471,38 @@ table.dataTable tbody tr:hover {
 
 @media (max-height: 760px) and (min-width: 769px) {
   .register-form-card .partner-logo-fertivision {
-    height: 44px;
+    height: 46px;
   }
 
   .register-form-card .partner-logo-ifs {
-    height: 56px;
+    height: 58px;
   }
 
   .register-form-card .bottom-logo-img {
-    height: 84px;
+    height: 86px;
   }
 }
 
 /* ==========================================
-   Computer & High-Resolution Display Scaling
+   Laptop, Computer & High-Resolution Display Scaling
    ========================================== */
-@media (min-width: 1200px) and (min-height: 780px) {
+@media (min-width: 769px) {
   body.auth-bg-page .register-card {
     max-width: 520px;
-    padding: 24px 34px;
+    padding: 22px 34px;
   }
 
   body.auth-bg-page .register-card.register-form-card {
-    max-width: 780px;
-    padding: 26px 38px;
+    max-width: min(860px, 92vw);
+    padding: 22px 38px;
   }
 
   .partner-logo-fertivision {
-    height: 40px;
+    height: 42px;
   }
 
   .partner-logo-ifs {
-    height: 52px;
+    height: 54px;
   }
 
   .bottom-logo-img {
@@ -1506,28 +1510,28 @@ table.dataTable tbody tr:hover {
   }
 
   .register-form-card .partner-logo-fertivision {
-    height: 52px;
+    height: 50px;
   }
 
   .register-form-card .partner-logo-ifs {
-    height: 66px;
+    height: 64px;
   }
 
   .register-form-card .bottom-logo-img {
-    height: 100px;
+    height: 96px;
   }
 
   body.auth-bg-page .register-card.login-card {
-    max-width: 470px;
+    max-width: 490px;
   }
 
   .header-title-group h1 {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .header-title-group p {
     font-size: 14px;
-    margin-top: 4px;
+    margin-top: 3px;
   }
 
   .form-group label {
@@ -1536,7 +1540,7 @@ table.dataTable tbody tr:hover {
   }
 
   .form-control {
-    height: 42px;
+    height: 41px;
     font-size: 14.5px;
   }
 
@@ -1545,7 +1549,7 @@ table.dataTable tbody tr:hover {
   }
 
   .error-slot {
-    min-height: 16px;
+    min-height: 15px;
   }
 
   label.error {
@@ -1553,12 +1557,12 @@ table.dataTable tbody tr:hover {
   }
 
   .btn-submit {
-    height: 46px;
+    height: 45px;
     font-size: 15px;
   }
 
   .btn-prev {
-    height: 46px;
+    height: 45px;
     font-size: 14.5px;
     padding: 0 20px;
   }
@@ -1568,16 +1572,16 @@ table.dataTable tbody tr:hover {
   }
 
   .question-badge {
-    font-size: 12.5px;
+    font-size: 13px;
     padding: 4px 12px;
   }
 
   .question-step-hint {
-    font-size: 13px;
+    font-size: 13.5px;
   }
 
   .question-box {
-    padding: 16px 18px;
+    padding: 15px 18px;
   }
 
   .question-text {
@@ -1586,8 +1590,8 @@ table.dataTable tbody tr:hover {
   }
 
   .success-modal {
-    max-width: 460px;
-    padding: 30px 28px;
+    max-width: 480px;
+    padding: 28px 28px;
   }
 
   .success-modal h3 {
@@ -1596,12 +1600,12 @@ table.dataTable tbody tr:hover {
   }
 
   .success-modal p {
-    font-size: 14.5px;
-    line-height: 1.6;
+    font-size: 15px;
+    line-height: 1.58;
   }
 
   .btn-close-modal {
-    font-size: 14px;
+    font-size: 14.5px;
     padding: 11px 30px;
   }
 }

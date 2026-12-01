@@ -42,6 +42,8 @@ class PortalWorkflowTest extends TestCase
         $this->withSession(['assessment_doctor_id' => $doctor->id])
             ->get(route('doctor.cases'))
             ->assertOk()
+            ->assertDontSee('id="fullscreenToggleBtn"', false)
+            ->assertDontSee('popstate')
             ->assertSee('fertivision_logo.png')
             ->assertSee('ifs_logo.png')
             ->assertSee('logo.png')
@@ -54,6 +56,7 @@ class PortalWorkflowTest extends TestCase
         $this->withSession(['assessment_doctor_id' => $doctor->id])
             ->get(route('doctor.case.show', 2))
             ->assertOk()
+            ->assertSee('id="fullscreenToggleBtn"', false)
             ->assertSee('CASE 2: Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
             ->assertSee('0.78 ng/mL')
             ->assertSee('12.6 ng/mL');
@@ -71,6 +74,7 @@ class PortalWorkflowTest extends TestCase
         $this->withSession(['assessment_doctor_id' => $doctor->id])
             ->get(route('doctor.case.show', 1))
             ->assertOk()
+            ->assertSee('id="fullscreenToggleBtn"', false)
             ->assertSee('CASE 1: Diminished Ovarian Reserve')
             ->assertSee('Ovarian reserve assessment')
             ->assertSee('0.65 ng/mL')
@@ -83,15 +87,22 @@ class PortalWorkflowTest extends TestCase
         $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->get(route('doctor.questions'))
             ->assertOk()
+            ->assertSee('id="fullscreenToggleBtn"', false)
             ->assertSee('Clinical assessment and diagnosis')
             ->assertSee('Which value is normal?')
             ->assertSee('Submit Answer')
             ->assertDontSee('Hidden question');
 
         $response = $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
-            ->post(route('doctor.questions.store', $question), ['answer' => 'Option B']);
+            ->postJson(route('doctor.questions.store', $question), ['answer' => 'Option B']);
 
-        $response->assertRedirect(route('doctor.questions'));
+        $response->assertOk()
+            ->assertJson([
+                'answered' => 1,
+                'total' => 2,
+                'is_complete' => false,
+            ])
+            ->assertJsonPath('next_question.question_text', 'What is your next observation?');
         $storedResponse = DoctorResponse::firstOrFail();
         $this->assertTrue($storedResponse->is_correct);
         $this->assertSame(1, $storedResponse->case_number);
@@ -165,6 +176,7 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('Total Responses')
             ->assertDontSee('Active Questions')
             ->assertDontSee('Correct Answers')
+            ->assertDontSee('fullscreenToggleBtn')
             ->assertDontSee('Recent responses')
             ->assertDontSee('Total Doctors');
         $this->actingAs($admin)->get(route('admin.doctors.index'))
