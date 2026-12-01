@@ -38,7 +38,7 @@
                 </div>
                 <div class="form-group">
                     <label for="mobile_number">Mobile Number <span class="req">*</span></label>
-                    <div class="input-wrapper"><input class="form-control @error('mobile_number') has-server-error @enderror" id="mobile_number" name="mobile_number" type="tel" value="{{ old('mobile_number') }}" placeholder="10-digit mobile number" maxlength="14" inputmode="numeric" autocomplete="tel"><i class="fa-solid fa-phone field-icon"></i></div>
+                    <div class="input-wrapper"><input class="form-control @error('mobile_number') has-server-error @enderror" id="mobile_number" name="mobile_number" type="tel" value="{{ old('mobile_number') }}" placeholder="10-digit mobile number" maxlength="10" pattern="\d{10}" inputmode="numeric" autocomplete="tel"><i class="fa-solid fa-phone field-icon"></i></div>
                     <div class="error-slot">@error('mobile_number')<span class="server-error">{{ $message }}</span>@enderror</div>
                 </div>
                 <div class="form-group">
@@ -70,15 +70,21 @@
 <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
 <script>
 $(function(){
-    const $state=$('#state');
+    const $state=$('#state'),$mobile=$('#mobile_number');
     $state.select2({placeholder:'Select State',allowClear:true});
     $state.on('change select2:select select2:clear',function(){
         $(this).closest('.form-group').find('.server-error').remove();
         if($('#doctorRegisterForm').data('validator')){$state.valid()}
     });
+    $mobile.on('keypress',function(e){
+        if(e.key&&e.key.length===1&&!/\d/.test(e.key)){e.preventDefault()}
+    }).on('input',function(){
+        const digits=this.value.replace(/\D/g,'').slice(0,10);
+        if(this.value!==digits){this.value=digits}
+    });
     $.validator.addMethod('personName',function(value,element){return this.optional(element)||/^[\p{L}\s.'-]+$/u.test(value)},'Please use letters, spaces, apostrophes, dots, or hyphens only.');
-    $.validator.addMethod('indianMobile',function(value,element){const mobile=value.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');return this.optional(element)||/^[6-9]\d{9}$/.test(mobile)},'Please enter a valid 10-digit Indian mobile number.');
-    $('#doctorRegisterForm').validate({ignore:':hidden:not(.select2-hidden-accessible)',rules:{name:{required:true,minlength:3,maxlength:100,personName:true},degree:{required:true,minlength:2,maxlength:100},mobile_number:{required:true,indianMobile:true},email:{required:true,email:true,maxlength:255},state:{required:true},city:{required:true,minlength:2,maxlength:100,personName:true}},messages:{name:{required:'Please enter the doctor name.'},degree:{required:'Please enter the specialty.'},mobile_number:{required:'Please enter the mobile number.'},email:{required:'Please enter the doctor email ID.',email:'Please enter a valid email address.'},state:{required:'Please select a state.'},city:{required:'Please enter the city.'}},errorPlacement:function(error,element){element.closest('.form-group').find('.server-error').remove();element.closest('.form-group').find('.error-slot').html(error)},highlight:function(element){$(element).addClass('error').removeClass('valid');$(element).next('.select2').find('.select2-selection').css('border-color','var(--error-color)')},unhighlight:function(element){$(element).removeClass('error has-server-error').addClass('valid');$(element).next('.select2').find('.select2-selection').css('border-color','')},submitHandler:function(form){$('#mobile_number').val($('#mobile_number').val().replace(/\D/g,'').replace(/^91(?=\d{10}$)/,''));form.submit()}});
+    $.validator.addMethod('indianMobile',function(value,element){return this.optional(element)||/^[6-9]\d{9}$/.test(value)},'Please enter a valid 10-digit Indian mobile number.');
+    $('#doctorRegisterForm').validate({ignore:':hidden:not(.select2-hidden-accessible)',rules:{name:{required:true,minlength:3,maxlength:100,personName:true},degree:{required:true,minlength:2,maxlength:100},mobile_number:{required:true,indianMobile:true},email:{required:true,email:true,maxlength:255},state:{required:true},city:{required:true,minlength:2,maxlength:100,personName:true}},messages:{name:{required:'Please enter the doctor name.'},degree:{required:'Please enter the specialty.'},mobile_number:{required:'Please enter the mobile number.'},email:{required:'Please enter the doctor email ID.',email:'Please enter a valid email address.'},state:{required:'Please select a state.'},city:{required:'Please enter the city.'}},errorPlacement:function(error,element){element.closest('.form-group').find('.server-error').remove();element.closest('.form-group').find('.error-slot').html(error)},highlight:function(element){$(element).addClass('error').removeClass('valid');$(element).next('.select2').find('.select2-selection').css('border-color','var(--error-color)')},unhighlight:function(element){$(element).removeClass('error has-server-error').addClass('valid');$(element).next('.select2').find('.select2-selection').css('border-color','')},submitHandler:function(form){$mobile.val($mobile.val().replace(/\D/g,'').slice(0,10));form.submit()}});
 });
 </script>
 </body>
