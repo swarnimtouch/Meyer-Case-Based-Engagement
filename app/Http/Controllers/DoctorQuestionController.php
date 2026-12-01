@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DoctorResponse;
+use App\Models\Question;
+use App\Models\SiteSetting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class DoctorQuestionController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $doctor = $request->attributes->get('assessment_doctor');
+        $answeredIds = $doctor->responses()->pluck('question_id');
+        $question = Question::query()
+            ->where('status', 'active')
+            ->whereNotIn('id', $answeredIds)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->first();
+        $total = Question::where('status', 'active')->count();
+        $answered = $doctor->responses()->whereHas('question', fn ($query) => $query->where('status', 'active'))->count();
+
+        $isComplete = ! $question;
+
+        if ($isComplete) {
+            $request->session()->forget('assessment_doctor_id');
+        }
+
+        return view('doctor.questions.show', compact('doctor', 'question', 'total', 'answered', 'isComplete') + $this->branding());
+    }
+
+    public function store(Request $request, Question $question): RedirectResponse
+    {
+        abort_unless($question->status === 'active', 404);
+
+        $doctor = $request->attributes->get('assessment_doctor');
+        if ($doctor->responses()->where('question_id', $question->id)->exists()) {
+            return to_route('doctor.questions')->with('message', 'You have already answered that question.');
+        }
+
+        $rules = match ($question->answer_type) {
+            'radio' => ['required', Rule::in($question->options ?? [])],
+            'checkbox' => ['required', 'array', 'min:1'],
+            default => ['required', 'string', 'max:5000'],
+        };
+
+        $validated = $request->validate(['answer' => $rules]);
+
+        if ($question->answer_type === 'checkbox') {
+            validator($validated, [
+                'answer.*' => ['string', Rule::in($question->options ?? [])],
+            ])->validate();
+        }
+
+        $answer = is_array($validated['answer']) ? array_values($validated['answer']) : [$validated['answer']];
+        $isCorrect = $this->checkAnswer($answer, $question->correct_answer);
+
+        DoctorResponse::create([
+            'doctor_id' => $doctor->id,
+            'question_id' => $question->id,
+            'answer' => $answer,
+            'is_correct' => $isCorrect,
+            'answered_at' => now(),
+        ]);
+
+        return to_route('doctor.questions');
+    }
+
+    private function checkAnswer(array $answer, ?array $correct): ?bool
+    {
+        if (! $correct) {
+            return null;
+        }
+
+        $normalize = fn (array $values) => collect($values)
+            ->map(fn ($value) => mb_strtolower(trim((string) $value)))
+            ->sort()->values()->all();
+
+        return $normalize($answer) === $normalize($correct);
+    }
+
+    private function branding(): array
+    {
+        return [
+            'projectTitle' => SiteSetting::valueFor('project_title', 'Doctor Assessment'),
+            'favicon' => SiteSetting::valueFor('favicon'),
+        ];
+    }
+}

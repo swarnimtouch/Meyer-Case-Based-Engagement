@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        SiteSetting::put('project_title', 'Meyer-Case-Based-Engagement');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::updateOrCreate(['email' => 'admin@gmail.com'], [
+            'name' => 'Main Admin',
+            'password' => '123456',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        User::updateOrCreate(['email' => 'subadmin@gmail.com'], [
+            'name' => 'Sub Admin',
+            'password' => '123456',
+            'role' => 'sub_admin',
+            'is_active' => true,
         ]);
     }
 }
