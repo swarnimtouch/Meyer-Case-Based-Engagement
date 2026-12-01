@@ -15,7 +15,6 @@ class DoctorController extends Controller
     {
         return view('doctors.create', [
             'states' => IndiaLocations::states(),
-            'cities' => IndiaLocations::all(),
             'projectTitle' => SiteSetting::valueFor('project_title', 'Doctor Assessment'),
             'favicon' => SiteSetting::valueFor('favicon'),
         ]);

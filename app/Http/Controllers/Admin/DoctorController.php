@@ -77,7 +77,6 @@ class DoctorController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Doctor Responses');
         $sheet->setShowGridlines(false);
-        $sheet->freezePane('H2');
 
         $headers = array_merge(
             ['Doctor Name', 'Specialty', 'Email', 'Phone Number', 'State', 'City', 'Case'],

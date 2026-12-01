@@ -38,11 +38,7 @@ class StoreDoctorRequest extends FormRequest
             'degree' => ['required', 'string', 'min:2', 'max:100'],
             'mobile_number' => ['required', 'regex:/^[6-9]\d{9}$/'],
             'email' => ['required', 'email:rfc', 'max:255', 'unique:doctors,email'],
-            'city' => [
-                'required',
-                'string',
-                Rule::in(IndiaLocations::citiesFor($this->input('state'))),
-            ],
+            'city' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s.\'-]+$/u'],
             'state' => ['required', Rule::in(IndiaLocations::states())],
         ];
     }
@@ -53,7 +49,7 @@ class StoreDoctorRequest extends FormRequest
             'name.regex' => 'Doctor name may only contain letters, spaces, apostrophes, dots, and hyphens.',
             'mobile_number.regex' => 'Please enter a valid 10-digit Indian mobile number.',
             'email.unique' => 'A doctor with this email address is already registered.',
-            'city.in' => 'Please select a valid city for the selected state.',
+            'city.regex' => 'City name may only contain letters, spaces, apostrophes, dots, and hyphens.',
             'state.in' => 'Please select a valid state.',
         ];
     }

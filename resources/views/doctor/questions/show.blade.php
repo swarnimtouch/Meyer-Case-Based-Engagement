@@ -104,7 +104,7 @@
 <div class="page-wrapper">
     <main class="register-card case-card">
         <header class="form-header">
-            <div class="logo-box"><img src="{{ asset('meyer/logo.png') }}" alt="Meyer Vitabiotics" class="logo-img"></div>
+            @include('doctor.partials.top-logos')
             <div class="header-title-group"><h1>Case {{ $caseNumber ?? 1 }} &mdash; Clinical Case Study</h1><p>Share your diagnostic &amp; nutritional approach</p></div>
         </header>
 
@@ -141,6 +141,7 @@
                 <div class="form-footer">
                     <button type="submit" class="btn-submit"><span>Submit Answer</span><i class="fa-solid fa-arrow-right"></i></button>
                     <div class="footer-note"><i class="fa-solid fa-shield-heart"></i> Responses are reviewed by the Meyer Vitabiotics Medical Board.</div>
+                    @include('doctor.partials.bottom-logo')
                 </div>
             </form>
         @elseif($isComplete && !empty($caseStudy?->moderator_brief))
@@ -157,10 +158,12 @@
                 </div>
                 <div class="form-footer">
                     <button type="button" class="btn-submit" id="openThankYouBtn"><span>Complete Assessment</span><i class="fa-solid fa-check"></i></button>
+                    @include('doctor.partials.bottom-logo')
                 </div>
             </div>
         @elseif($isComplete)
             <div class="empty-state"><p>Your assessment has been submitted.</p></div>
+            @include('doctor.partials.bottom-logo')
         @elseif($total === 0)
             <div class="empty-state">
                 <div>
@@ -168,8 +171,10 @@
                     <a class="btn-close-modal" href="{{ route('doctor.cases') }}">Back to Cases</a>
                 </div>
             </div>
+            @include('doctor.partials.bottom-logo')
         @else
             <div class="empty-state"><p>Your assessment has been submitted.</p></div>
+            @include('doctor.partials.bottom-logo')
         @endif
     </main>
 </div>
