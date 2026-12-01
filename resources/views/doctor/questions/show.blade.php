@@ -27,6 +27,8 @@
         @include('doctor.partials.assessment-runner', ['hiddenInitially' => false])
     </main>
 </div>
+
+@include('doctor.partials.thank-you-modal')
 @endsection
 
 @push('scripts')

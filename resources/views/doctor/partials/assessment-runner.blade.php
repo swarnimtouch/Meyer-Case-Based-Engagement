@@ -37,7 +37,7 @@
                 </div>
             </div>
             <div class="form-footer">
-                <button type="submit" class="btn-submit" id="qaSubmitBtn"><span>Submit Answer</span><i class="fa-solid fa-arrow-right"></i></button>
+                <button type="submit" class="btn-submit" id="qaSubmitBtn"><span id="qaSubmitLabel">{{ $number < $total ? 'Next' : 'Submit Answer' }}</span><i class="fa-solid fa-arrow-right"></i></button>
                 <div class="footer-note"><i class="fa-solid fa-shield-heart"></i> Responses are reviewed by the Meyer Vitabiotics Medical Board.</div>
                 @include('doctor.partials.bottom-logo')
             </div>
@@ -78,14 +78,3 @@
         </div>
     </div>
 @endif
-
-<div class="success-banner {{ (!empty($isComplete) && !$hasModeratorBrief) ? 'visible' : '' }}" id="thankYouBanner" role="dialog" aria-modal="true" aria-labelledby="complete-title">
-    <div class="success-modal">
-        <div class="success-icon"><i class="fa-solid fa-check"></i></div>
-        <h3 id="complete-title">Thank You, {{ $displayDoctorName }}</h3>
-        <p style="margin-bottom:10px">Thank you for completing the case-based questions and submitting your responses.</p>
-        <p style="margin-bottom:10px">Your participation and valuable insights contribute to meaningful clinical learning and knowledge sharing.</p>
-        <p>We appreciate your time and commitment.</p>
-        <a class="btn-close-modal" id="thankYouOkBtn" href="{{ route('doctors.create') }}">OK</a>
-    </div>
-</div>

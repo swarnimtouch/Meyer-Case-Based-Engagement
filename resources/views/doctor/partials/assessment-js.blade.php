@@ -43,6 +43,9 @@
         if (textEl) textEl.textContent = q.question_text || '';
         if (errorSlot) errorSlot.textContent = '';
 
+        const submitLabel = document.getElementById('qaSubmitLabel') || document.querySelector('#qaSubmitBtn span');
+        if (submitLabel) submitLabel.textContent = number < total ? 'Next' : 'Submit Answer';
+
         form.action = q.submit_url;
 
         if (container) {
@@ -115,6 +118,7 @@
                         moderatorStage.style.display = 'flex';
                         window.scrollTo(0, 0);
                     } else if (thankYouBanner) {
+                        document.body.classList.add('has-thankyou-modal');
                         thankYouBanner.classList.add('visible');
                     }
                     return;
@@ -133,6 +137,7 @@
 
     if (openThankYouBtn && thankYouBanner) {
         openThankYouBtn.addEventListener('click', () => {
+            document.body.classList.add('has-thankyou-modal');
             thankYouBanner.classList.add('visible');
         });
     }

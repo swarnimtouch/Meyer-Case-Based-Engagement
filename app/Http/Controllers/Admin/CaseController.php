@@ -118,6 +118,7 @@ class CaseController extends Controller
             'slides.*.intro_text' => ['nullable', 'string', 'max:2000'],
             'slides.*.paragraphs_text' => ['nullable', 'string', 'max:8000'],
             'slides.*.points_text' => ['nullable', 'string', 'max:8000'],
+            'slides.*.table_headers_text' => ['nullable', 'string', 'max:400'],
             'slides.*.table_col_1' => ['nullable', 'string', 'max:100'],
             'slides.*.table_col_2' => ['nullable', 'string', 'max:100'],
             'slides.*.table_rows_text' => ['nullable', 'string', 'max:8000'],
@@ -134,12 +135,8 @@ class CaseController extends Controller
                 $paragraphs = $this->lines($slide['paragraphs_text'] ?? null);
                 $points = $this->lines($slide['points_text'] ?? null);
                 $tableRows = collect($this->lines($slide['table_rows_text'] ?? null))
-                    ->map(function (string $line): array {
-                        $parts = explode('|', $line, 2);
-
-                        return [trim($parts[0]), trim($parts[1] ?? '')];
-                    })
-                    ->filter(fn (array $row) => $row[0] !== '' || $row[1] !== '')
+                    ->map(fn (string $line): array => collect(explode('|', $line))->map(fn ($cell) => trim($cell))->all())
+                    ->filter(fn (array $row) => collect($row)->contains(fn ($cell) => $cell !== ''))
                     ->values()
                     ->all();
 
@@ -148,8 +145,16 @@ class CaseController extends Controller
                     return null;
                 }
 
-                $col1 = trim((string) ($slide['table_col_1'] ?? '')) ?: 'Investigation';
-                $col2 = trim((string) ($slide['table_col_2'] ?? '')) ?: 'Result';
+                $headersText = trim((string) ($slide['table_headers_text'] ?? ''));
+                if ($headersText !== '') {
+                    $tableHeaders = collect(explode('|', $headersText))
+                        ->map(fn ($col) => trim($col))
+                        ->all();
+                } else {
+                    $col1 = trim((string) ($slide['table_col_1'] ?? '')) ?: 'Investigation';
+                    $col2 = trim((string) ($slide['table_col_2'] ?? '')) ?: 'Result';
+                    $tableHeaders = [$col1, $col2];
+                }
 
                 return [
                     'label' => $label ?: ($heading ?: 'Part '.($index + 1)),
@@ -158,7 +163,7 @@ class CaseController extends Controller
                     'focus_text' => $focusText,
                     'intro_text' => $introText,
                     'paragraphs' => $paragraphs,
-                    'table_headers' => $tableRows ? [$col1, $col2] : [],
+                    'table_headers' => $tableRows ? $tableHeaders : [],
                     'table_rows' => $tableRows,
                     'points' => $points,
                     'note_text' => $noteText,

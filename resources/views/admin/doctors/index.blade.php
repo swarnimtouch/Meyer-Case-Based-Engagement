@@ -85,9 +85,10 @@
                 <div class="response-panel">
                     <div class="response-panel-title">{{ $doctor->name }}: Questions and Answers ({{ $caseLabel }})</div>
                     <table class="response-table">
-                        <thead><tr><th style="width:55px">#</th><th style="width:90px">Case</th><th>Question</th><th>Answer</th></tr></thead>
+                        <thead><tr><th style="width:45px">#</th><th style="width:82px">Case</th><th>Question</th><th>Answer</th><th style="width:110px">Result</th></tr></thead>
                         <tbody>
-                            @foreach($doctor->responses as $response)
+                            @foreach($doctor->responses->sortBy(fn ($r) => $r->question?->sort_order ?? 999) as $response)
+                                @php($isMcq = in_array($response->question?->answer_type, ['radio', 'checkbox'], true) || !is_null($response->is_correct))
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
                                     <td><span class="badge neutral">Case {{ $response->case_number ?? $response->question?->case_number ?? 1 }}</span></td>
@@ -97,7 +98,21 @@
                                         @endif
                                         {{ $response->question?->question_text ?? 'Deleted question' }}
                                     </td>
-                                    <td>{{ implode(', ', $response->answer) }}</td>
+                                    <td>
+                                        <div>{{ implode(', ', $response->answer) }}</div>
+                                        @if($isMcq && $response->is_correct === false && !empty($response->question?->correct_answer))
+                                            <div class="response-correct-hint"><strong>Correct Answer:</strong> {{ implode(', ', $response->question->correct_answer) }}</div>
+                                        @endif
+                                    </td>
+                                    <td style="white-space:nowrap">
+                                        @if($response->is_correct === true)
+                                            <span class="badge correct"><i class="fa-solid fa-check" style="margin-right:4px"></i>Correct</span>
+                                        @elseif($response->is_correct === false)
+                                            <span class="badge incorrect"><i class="fa-solid fa-xmark" style="margin-right:4px"></i>Incorrect</span>
+                                        @else
+                                            <span class="badge neutral">Subjective</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -127,7 +142,7 @@
 
 @push('scripts')
 <style>
-    .response-panel{padding:4px 0;overflow-x:auto}.response-panel-title{display:none}.response-table{width:100%;border-collapse:collapse}.response-table th{background:#fff2f3}.response-table td{vertical-align:top;line-height:1.5}@media(max-width:600px){.doctors-toolbar{width:100%}.doctors-toolbar .button{flex:0 0 auto}}
+    .response-panel{padding:4px 0;overflow-x:auto}.response-panel-title{display:none}.response-table{width:100%;border-collapse:collapse}.response-table th{background:#fff2f3}.response-table td{vertical-align:top;line-height:1.5}.response-correct-hint{margin-top:6px;padding:5px 8px;border-radius:6px;background:#eefaf3;border:1px solid #bce4cb;color:#15754e;font-size:12px;line-height:1.4}@media(max-width:600px){.doctors-toolbar{width:100%}.doctors-toolbar .button{flex:0 0 auto}}
 </style>
 <script>
 $(function () {

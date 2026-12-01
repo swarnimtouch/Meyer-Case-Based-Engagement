@@ -31,5 +31,10 @@ class DatabaseSeeder extends Seeder
             'role' => 'sub_admin',
             'is_active' => true,
         ]);
+
+        $this->call([
+            CaseOneSeeder::class,
+            CaseTwoSeeder::class,
+        ]);
     }
 }
