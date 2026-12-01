@@ -10,6 +10,7 @@ class DoctorResponse extends Model
     protected $fillable = [
         'doctor_id',
         'question_id',
+        'case_number',
         'answer',
         'is_correct',
         'answered_at',
@@ -18,6 +19,7 @@ class DoctorResponse extends Model
     protected function casts(): array
     {
         return [
+            'case_number' => 'integer',
             'answer' => 'array',
             'is_correct' => 'boolean',
             'answered_at' => 'datetime',

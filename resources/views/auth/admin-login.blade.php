@@ -10,8 +10,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('meyer/style.css') }}">
+    <link rel="preload" as="image" href="{{ asset('meyer/desktop_bg.png') }}" media="(min-width: 769px)">
+    <link rel="preload" as="image" href="{{ asset('meyer/mobile_bg.png') }}" media="(max-width: 768px)">
 </head>
-<body>
+<body class="auth-bg-page">
 <div class="page-wrapper">
     <main class="register-card login-card">
         <header class="form-header">

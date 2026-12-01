@@ -55,8 +55,8 @@ class DoctorController extends Controller
 
     public function export(): StreamedResponse
     {
-        $questions = Question::orderBy('sort_order')->orderBy('id')->get();
-        $doctors = Doctor::with(['responses' => fn ($query) => $query->orderBy('question_id')])
+        $questions = Question::orderBy('case_number')->orderBy('sort_order')->orderBy('id')->get();
+        $doctors = Doctor::with(['responses' => fn ($query) => $query->orderBy('question_id'), 'responses.question'])
             ->orderBy('id')
             ->get();
 
@@ -69,11 +69,13 @@ class DoctorController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Doctor Responses');
         $sheet->setShowGridlines(false);
-        $sheet->freezePane('G2');
+        $sheet->freezePane('H2');
 
         $headers = array_merge(
-            ['Doctor Name', 'Specialty', 'Email', 'Phone Number', 'State', 'City'],
-            $questions->pluck('question_text')->all(),
+            ['Doctor Name', 'Specialty', 'Email', 'Phone Number', 'State', 'City', 'Case'],
+            $questions->map(fn (Question $question) => $question->question_title
+                ? $question->question_title.' - '.$question->question_text
+                : $question->question_text)->all(),
             ['Registered At (IST)'],
         );
         foreach ($headers as $index => $header) {
@@ -94,13 +96,14 @@ class DoctorController extends Controller
                 'D' => $doctor->mobile_number,
                 'E' => $doctor->state,
                 'F' => $doctor->city,
+                'G' => $doctor->caseLabel(),
             ] as $column => $value) {
                 $sheet->setCellValueExplicit($column.$row, $this->excelSafe($value), DataType::TYPE_STRING);
             }
 
             $responsesByQuestion = $doctor->responses->keyBy('question_id');
             foreach ($questions as $questionIndex => $question) {
-                $column = Coordinate::stringFromColumnIndex(7 + $questionIndex);
+                $column = Coordinate::stringFromColumnIndex(8 + $questionIndex);
                 $response = $responsesByQuestion->get($question->id);
                 $answer = $response ? implode(', ', $response->answer ?? []) : '';
                 $sheet->setCellValueExplicit($column.$row, $this->excelSafe($answer), DataType::TYPE_STRING);
@@ -126,19 +129,19 @@ class DoctorController extends Controller
             $sheet->getStyle('A2:'.$lastColumn.$lastRow)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
             $sheet->getStyle($registeredAtColumn.'2:'.$registeredAtColumn.$lastRow)->getNumberFormat()->setFormatCode('dd mmm yyyy, hh:mm AM/PM');
             if ($questions->isNotEmpty()) {
-                $lastQuestionColumn = Coordinate::stringFromColumnIndex(6 + $questions->count());
-                $sheet->getStyle('G2:'.$lastQuestionColumn.$lastRow)->getAlignment()->setWrapText(true);
+                $lastQuestionColumn = Coordinate::stringFromColumnIndex(7 + $questions->count());
+                $sheet->getStyle('H2:'.$lastQuestionColumn.$lastRow)->getAlignment()->setWrapText(true);
             }
         }
         $sheet->getRowDimension(1)->setRowHeight(54);
 
         foreach ([
-            'A' => 24, 'B' => 18, 'C' => 30, 'D' => 18, 'E' => 18, 'F' => 20,
+            'A' => 24, 'B' => 18, 'C' => 30, 'D' => 18, 'E' => 18, 'F' => 20, 'G' => 14,
         ] as $column => $width) {
             $sheet->getColumnDimension($column)->setWidth($width);
         }
         foreach ($questions as $questionIndex => $question) {
-            $column = Coordinate::stringFromColumnIndex(7 + $questionIndex);
+            $column = Coordinate::stringFromColumnIndex(8 + $questionIndex);
             $sheet->getColumnDimension($column)->setWidth(36);
         }
         $sheet->getColumnDimension($registeredAtColumn)->setWidth(23);

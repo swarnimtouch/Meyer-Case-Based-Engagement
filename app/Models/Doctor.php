@@ -17,12 +17,14 @@ class Doctor extends Model
         'email',
         'city',
         'state',
+        'selected_case',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'selected_case' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -30,5 +32,25 @@ class Doctor extends Model
     public function responses(): HasMany
     {
         return $this->hasMany(DoctorResponse::class);
+    }
+
+    public function caseLabel(): string
+    {
+        $cases = $this->responses
+            ->map(fn (DoctorResponse $response) => $response->case_number ?? $response->question?->case_number)
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($cases->isEmpty() && $this->selected_case) {
+            $cases = collect([$this->selected_case]);
+        }
+
+        if ($cases->isEmpty()) {
+            return 'Not selected';
+        }
+
+        return $cases->map(fn (int $case) => "Case {$case}")->implode(', ');
     }
 }

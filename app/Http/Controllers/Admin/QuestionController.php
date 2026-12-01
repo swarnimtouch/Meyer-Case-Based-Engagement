@@ -12,11 +12,18 @@ use Illuminate\View\View;
 
 class QuestionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $questions = Question::withCount('responses')->orderBy('sort_order')->orderBy('id')->paginate(10);
+        $caseFilter = in_array((int) $request->query('case'), [1, 2], true) ? (int) $request->query('case') : null;
+        $questions = Question::withCount('responses')
+            ->when($caseFilter, fn ($query) => $query->where('case_number', $caseFilter))
+            ->orderBy('case_number')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('admin.questions.index', compact('questions'));
+        return view('admin.questions.index', compact('questions', 'caseFilter'));
     }
 
     public function create(): View
@@ -62,6 +69,8 @@ class QuestionController extends Controller
     private function validatedData(Request $request): array
     {
         $data = $request->validate([
+            'case_number' => ['nullable', 'integer', Rule::in([1, 2])],
+            'question_title' => ['nullable', 'string', 'max:255'],
             'question_text' => ['required', 'string', 'max:2000'],
             'answer_type' => ['required', Rule::in(['text', 'textarea', 'radio', 'checkbox'])],
             'options_text' => ['nullable', 'string', 'max:5000'],
@@ -87,6 +96,8 @@ class QuestionController extends Controller
         }
 
         return [
+            'case_number' => (int) ($data['case_number'] ?? 1),
+            'question_title' => isset($data['question_title']) ? (trim($data['question_title']) ?: null) : null,
             'question_text' => $data['question_text'],
             'answer_type' => $data['answer_type'],
             'options' => in_array($data['answer_type'], ['radio', 'checkbox'], true) ? $options : null,

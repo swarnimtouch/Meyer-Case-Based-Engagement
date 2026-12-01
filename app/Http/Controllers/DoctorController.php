@@ -26,7 +26,8 @@ class DoctorController extends Controller
         $doctor = Doctor::create($request->validated());
 
         $request->session()->put('assessment_doctor_id', $doctor->id);
+        $request->session()->forget('assessment_case_number');
 
-        return to_route('doctor.questions');
+        return to_route('doctor.cases');
     }
 }
