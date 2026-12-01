@@ -62,8 +62,9 @@
                 container.innerHTML = `<div class="answer-options">${items}</div>`;
             }
 
+            window.scrollTo(0, 0);
             const firstInput = container.querySelector('input, textarea');
-            if (firstInput) firstInput.focus();
+            if (firstInput) firstInput.focus({ preventScroll: true });
         }
     }
 
@@ -112,6 +113,7 @@
                     if (hasModeratorBrief && moderatorStage) {
                         moderatorStage.hidden = false;
                         moderatorStage.style.display = 'flex';
+                        window.scrollTo(0, 0);
                     } else if (thankYouBanner) {
                         thankYouBanner.classList.add('visible');
                     }
