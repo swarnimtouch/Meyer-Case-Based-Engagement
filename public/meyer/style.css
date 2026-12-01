@@ -82,6 +82,48 @@ body {
   justify-content: center;
 }
 
+.logo-box.dual-logos {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.4vw, 28px);
+  flex-wrap: nowrap;
+}
+
+.partner-logo-img {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.partner-logo-fertivision {
+  height: clamp(24px, 3.6dvh, 42px);
+  max-width: 64%;
+}
+
+.partner-logo-ifs {
+  height: clamp(32px, 4.8dvh, 54px);
+  max-width: 28%;
+}
+
+.card-bottom-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(4px, 0.7dvh, 8px);
+  border-top: 1px solid #f0f2f5;
+  flex-shrink: 0;
+}
+
+.bottom-logo-img {
+  height: clamp(42px, 5.8dvh, 62px);
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
 .logo-img {
   height: clamp(46px, 6.8dvh, 62px);
   width: auto;
@@ -678,18 +720,26 @@ label.error {
 /* Compact Form Sizing for Short / Small Laptop Screens (No Scrolling) */
 @media (max-height: 760px) and (min-width: 769px) {
   body.auth-bg-page .page-wrapper {
-    padding: 6px 16px;
+    padding: 8px 16px;
   }
 
   body.auth-bg-page .register-card {
     max-width: 435px;
-    max-height: 97dvh;
-    padding: 10px 22px;
+    max-height: 95dvh;
+    padding: 12px 24px;
+  }
+
+  body.auth-bg-page .register-card.register-form-card {
+    max-width: 700px;
+    min-height: min(560px, 92dvh);
+    max-height: 95dvh;
+    padding: 18px 32px;
+    justify-content: space-between;
   }
 
   body.auth-bg-page .form-header {
-    gap: 3px;
-    padding-bottom: 6px;
+    gap: 5px;
+    padding-bottom: 10px;
   }
 
   body.auth-bg-page .logo-img {
@@ -697,60 +747,64 @@ label.error {
   }
 
   body.auth-bg-page .header-title-group h1 {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   body.auth-bg-page .header-title-group p {
-    font-size: 11px;
-    margin-top: 1px;
+    font-size: 12.5px;
+    margin-top: 2px;
   }
 
   body.auth-bg-page #doctorRegisterForm {
-    padding-top: 6px;
-    gap: 4px;
+    padding-top: 10px;
+    gap: 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
 
-  body.auth-bg-page .form-list {
-    gap: 2px;
+  body.auth-bg-page .register-form-card .form-list {
+    gap: 8px 16px;
   }
 
   body.auth-bg-page .form-group label {
-    font-size: 11px;
-    margin-bottom: 2px;
+    font-size: 12px;
+    margin-bottom: 4px;
   }
 
   body.auth-bg-page .form-control,
   body.auth-bg-page .select2-container .select2-selection--single {
-    height: 28px;
-    font-size: 12px;
+    height: 36px;
+    font-size: 13px;
   }
 
   body.auth-bg-page .select2-container .select2-selection--single .select2-selection__rendered {
-    line-height: 25px;
-    font-size: 12px;
+    line-height: 33px;
+    font-size: 13px;
   }
 
   body.auth-bg-page .input-wrapper i.field-icon {
-    font-size: 11.5px;
-  }
-
-  body.auth-bg-page .error-slot {
-    min-height: 10px;
-    margin-top: 1px;
-  }
-
-  body.auth-bg-page .form-footer {
-    margin-top: 2px;
-    gap: 4px;
-  }
-
-  body.auth-bg-page .btn-submit {
-    height: 34px;
     font-size: 12.5px;
   }
 
+  body.auth-bg-page .error-slot {
+    min-height: 13px;
+    margin-top: 2px;
+  }
+
+  body.auth-bg-page .form-footer {
+    margin-top: 6px;
+    gap: 7px;
+  }
+
+  body.auth-bg-page .btn-submit {
+    height: 40px;
+    font-size: 13.5px;
+  }
+
   body.auth-bg-page .footer-note {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -1376,6 +1430,55 @@ table.dataTable tbody tr:hover {
   }
 }
 
+/* Centered Registration Card (2 columns per row) */
+.register-card.register-form-card {
+  max-width: 720px;
+}
+
+.register-form-card .partner-logo-fertivision {
+  height: clamp(32px, 4.8dvh, 52px);
+}
+
+.register-form-card .partner-logo-ifs {
+  height: clamp(42px, 6.2dvh, 66px);
+}
+
+.register-form-card .bottom-logo-img {
+  height: clamp(54px, 7.6dvh, 80px);
+}
+
+.register-form-card .form-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.3dvh, 14px) clamp(14px, 2vw, 20px);
+}
+
+@media (max-width: 600px) {
+  .register-card.register-form-card {
+    max-height: 97dvh;
+    overflow-y: auto;
+  }
+
+  .register-form-card .form-list {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 769px) {
+  .register-form-card .partner-logo-fertivision {
+    height: 44px;
+  }
+
+  .register-form-card .partner-logo-ifs {
+    height: 56px;
+  }
+
+  .register-form-card .bottom-logo-img {
+    height: 66px;
+  }
+}
+
 /* ==========================================
    Computer & High-Resolution Display Scaling
    ========================================== */
@@ -1383,6 +1486,35 @@ table.dataTable tbody tr:hover {
   body.auth-bg-page .register-card {
     max-width: 520px;
     padding: 24px 34px;
+  }
+
+  body.auth-bg-page .register-card.register-form-card {
+    max-width: 780px;
+    padding: 26px 38px;
+  }
+
+  .partner-logo-fertivision {
+    height: 40px;
+  }
+
+  .partner-logo-ifs {
+    height: 52px;
+  }
+
+  .bottom-logo-img {
+    height: 58px;
+  }
+
+  .register-form-card .partner-logo-fertivision {
+    height: 52px;
+  }
+
+  .register-form-card .partner-logo-ifs {
+    height: 66px;
+  }
+
+  .register-form-card .bottom-logo-img {
+    height: 78px;
   }
 
   body.auth-bg-page .register-card.login-card {
@@ -1478,6 +1610,35 @@ table.dataTable tbody tr:hover {
   body.auth-bg-page .register-card {
     max-width: 560px;
     padding: 28px 38px;
+  }
+
+  body.auth-bg-page .register-card.register-form-card {
+    max-width: 840px;
+    padding: 30px 44px;
+  }
+
+  .partner-logo-fertivision {
+    height: 44px;
+  }
+
+  .partner-logo-ifs {
+    height: 56px;
+  }
+
+  .bottom-logo-img {
+    height: 64px;
+  }
+
+  .register-form-card .partner-logo-fertivision {
+    height: 58px;
+  }
+
+  .register-form-card .partner-logo-ifs {
+    height: 74px;
+  }
+
+  .register-form-card .bottom-logo-img {
+    height: 86px;
   }
 
   body.auth-bg-page .register-card.login-card {

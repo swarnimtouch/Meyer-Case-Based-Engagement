@@ -224,7 +224,7 @@
 <div class="page-wrapper">
     <main class="register-card case-card case-select-card">
         <header class="form-header">
-            <div class="logo-box"><img src="{{ asset('meyer/logo.png') }}" alt="Meyer Vitabiotics" class="logo-img"></div>
+            @include('doctor.partials.top-logos')
             <div class="header-title-group">
                 <h1>Select Clinical Case</h1>
                 <p>Welcome, <strong>{{ $displayDoctorName }}</strong> &mdash; choose a case study to begin</p>
@@ -285,6 +285,7 @@
                     <i class="fa-solid fa-notes-medical"></i> Select an available case to review the clinical brief and proceed to the assessment questions.
                 </div>
             @endif
+            @include('doctor.partials.bottom-logo')
         </div>
     </main>
 </div>

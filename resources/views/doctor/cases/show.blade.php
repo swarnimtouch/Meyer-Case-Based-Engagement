@@ -446,7 +446,7 @@
 <div class="page-wrapper">
     <main class="register-card case-card case-brief-card">
         <header class="form-header">
-            <div class="logo-box"><img src="{{ asset('meyer/logo.png') }}" alt="Meyer Vitabiotics" class="logo-img"></div>
+            @include('doctor.partials.top-logos')
             <div class="header-title-group">
                 <h1>CASE {{ $caseStudy->case_number }}: {{ $caseStudy->title }}</h1>
             </div>
@@ -553,6 +553,7 @@
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
+                @include('doctor.partials.bottom-logo')
             </div>
         </div>
     </main>

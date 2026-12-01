@@ -16,6 +16,10 @@ class DoctorRegistrationTest extends TestCase
             ->assertOk()
             ->assertSee('Doctor Registration')
             ->assertSee('Doctor Email ID')
+            ->assertSee('fertivision_logo.png')
+            ->assertSee('ifs_logo.png')
+            ->assertSee('logo.png')
+            ->assertSee('id="city" name="city" type="text"', false)
             ->assertDontSee('name="password"', false);
     }
 
@@ -26,7 +30,7 @@ class DoctorRegistrationTest extends TestCase
             'degree' => 'MBBS, MD',
             'mobile_number' => '+91 98765 43210',
             'email' => 'Ananya@example.com',
-            'city' => 'Abu Road',
+            'city' => 'Custom Town',
             'state' => 'Rajasthan',
         ]);
 
@@ -37,7 +41,7 @@ class DoctorRegistrationTest extends TestCase
             'name' => 'Dr. Ananya Sharma',
             'mobile_number' => '9876543210',
             'email' => 'ananya@example.com',
-            'city' => 'Abu Road',
+            'city' => 'Custom Town',
         ]);
     }
 
