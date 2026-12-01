@@ -92,6 +92,18 @@
         flex-direction: column;
         gap: clamp(6px, 1dvh, 10px);
     }
+    .case-subheading {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 700;
+        font-size: clamp(12.5px, 1.65dvh, 14.5px);
+        color: var(--brand-black);
+        margin-top: 2px;
+    }
+    @media (min-width: 769px) {
+        .case-subheading {
+            font-size: 15.5px;
+        }
+    }
     .narrative-card {
         background: #fafbfc;
         border: 1px solid var(--border-color);
@@ -102,10 +114,12 @@
         color: #242933;
     }
     .clinical-table-wrap {
-        border: 1px solid var(--border-color);
+        border: 1px solid #d8e0ea;
         border-radius: 10px;
-        overflow: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
         background: #fff;
+        box-shadow: 0 1px 3px rgba(26, 26, 26, 0.03);
         flex-shrink: 0;
     }
     .clinical-table {
@@ -114,7 +128,7 @@
         font-size: clamp(11px, 1.42dvh, 12.8px);
     }
     .clinical-table thead th {
-        background: #f8f9fb;
+        background: #f5f7fa;
         color: var(--brand-black);
         font-family: 'Montserrat', sans-serif;
         font-weight: 700;
@@ -122,29 +136,34 @@
         text-transform: uppercase;
         letter-spacing: 0.4px;
         text-align: left;
-        padding: clamp(5px, 0.85dvh, 8px) clamp(10px, 1.5vw, 14px);
-        border-bottom: 1.5px solid #e4e8ee;
+        padding: clamp(6px, 0.95dvh, 9px) clamp(12px, 1.6vw, 16px);
+        border-bottom: 1.5px solid #dbe2ec;
     }
-    .clinical-table thead th:last-child,
-    .clinical-table tbody td:last-child {
-        text-align: right;
+    .clinical-table thead th:not(:last-child),
+    .clinical-table tbody td:not(:last-child) {
+        border-right: 1px solid #e2e7ef;
     }
     .clinical-table tbody td {
-        padding: clamp(4.5px, 0.72dvh, 7.5px) clamp(10px, 1.5vw, 14px);
-        border-bottom: 1px solid #f0f2f5;
+        text-align: left;
+        padding: clamp(5.5px, 0.85dvh, 8.5px) clamp(12px, 1.6vw, 16px);
+        border-bottom: 1px solid #e9edf3;
         color: #262b35;
-        line-height: 1.3;
+        line-height: 1.35;
     }
     .clinical-table tbody tr:last-child td {
         border-bottom: none;
     }
     .clinical-table tbody tr:nth-child(even) {
-        background: #fafbfc;
+        background: #fafbfd;
     }
     .clinical-table tbody td.val-cell {
         font-weight: 700;
         color: var(--brand-black);
         white-space: nowrap;
+    }
+    .clinical-table--multi tbody td.val-cell {
+        white-space: normal;
+        font-weight: 600;
     }
     .clinical-note-pill {
         background: #f6f8fb;
@@ -446,10 +465,16 @@
             padding: 4px 9px;
             line-height: 1.22;
         }
+        .case-brief-card .btn-action-row {
+            flex-wrap: wrap;
+        }
         .case-brief-card .btn-prev,
         .case-brief-card .btn-submit {
             height: 36px;
             font-size: 12px;
+        }
+        .case-brief-card .btn-action-row .btn-submit {
+            min-width: 145px;
         }
     }
 </style>
@@ -499,33 +524,41 @@
                                 <div class="clinical-note-pill">{{ $slide['intro_text'] }}</div>
                             @endif
 
-                            @if(!empty($slide['paragraphs']))
-                                <div class="narrative-stack">
-                                    @foreach($slide['paragraphs'] as $paragraph)
-                                        <div class="narrative-card">{{ $paragraph }}</div>
-                                    @endforeach
-                                </div>
-                            @endif
-
                             @if(!empty($slide['table_rows']))
-                                @php($headers = $slide['table_headers'] ?? ['Investigation', 'Result'])
+                                @php($headers = array_values($slide['table_headers'] ?? []))
+                                @php($maxCols = max(count($headers), collect($slide['table_rows'])->map(fn ($r) => is_array($r) ? count($r) : 0)->max() ?? 0, 2))
+                                @php($headers = $headers ?: ['Investigation', 'Result'])
                                 <div class="clinical-table-wrap">
-                                    <table class="clinical-table">
+                                    <table class="clinical-table {{ $maxCols > 2 ? 'clinical-table--multi' : '' }}">
                                         <thead>
                                             <tr>
-                                                <th>{{ $headers[0] ?? 'Investigation' }}</th>
-                                                <th>{{ $headers[1] ?? 'Result' }}</th>
+                                                @for($c = 0; $c < $maxCols; $c++)
+                                                    <th>{{ $headers[$c] ?? '' }}</th>
+                                                @endfor
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach($slide['table_rows'] as $row)
                                                 <tr>
-                                                    <td>{{ $row[0] ?? '' }}</td>
-                                                    <td class="val-cell">{{ $row[1] ?? '' }}</td>
+                                                    @for($c = 0; $c < $maxCols; $c++)
+                                                        <td class="{{ $c > 0 ? 'val-cell' : '' }}">{{ $row[$c] ?? '' }}</td>
+                                                    @endfor
                                                 </tr>
                                             @endforeach
                                         </tbody>
                                     </table>
+                                </div>
+                            @endif
+
+                            @if(!empty($slide['paragraphs']))
+                                <div class="narrative-stack">
+                                    @foreach($slide['paragraphs'] as $paragraph)
+                                        @if(str_ends_with(trim($paragraph), ':') && mb_strlen(trim($paragraph)) <= 60)
+                                            <h3 class="case-subheading">{{ $paragraph }}</h3>
+                                        @else
+                                            <div class="narrative-card">{{ $paragraph }}</div>
+                                        @endif
+                                    @endforeach
                                 </div>
                             @endif
 
@@ -555,6 +588,10 @@
 
             <div class="form-footer">
                 <div class="btn-action-row">
+                    <a href="{{ route('doctor.cases') }}" class="btn-prev" id="backToCasesBtn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Cases</span>
+                    </a>
                     <button type="button" class="btn-prev" id="casePrevBtn" hidden style="display:none">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Previous</span>
@@ -599,6 +636,8 @@
         </div>
     </div>
 </div>
+
+@include('doctor.partials.thank-you-modal', ['isComplete' => false])
 @endsection
 
 @push('scripts')

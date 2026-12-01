@@ -6,7 +6,7 @@
 @section('content')
 @php($initialSlides = old('slides') ?? collect($caseStudy->slides ?? [])->map(function ($slide) {
     $headers = $slide['table_headers'] ?? [];
-    $rows = collect($slide['table_rows'] ?? [])->map(fn ($r) => ($r[0] ?? '') . ' | ' . ($r[1] ?? ''))->implode("\n");
+    $rows = collect($slide['table_rows'] ?? [])->map(fn ($r) => implode(' | ', is_array($r) ? $r : [$r]))->implode("\n");
     return [
         'label' => $slide['label'] ?? '',
         'icon' => $slide['icon'] ?? 'fa-solid fa-notes-medical',
@@ -15,8 +15,7 @@
         'intro_text' => $slide['intro_text'] ?? '',
         'paragraphs_text' => implode("\n", $slide['paragraphs'] ?? []),
         'points_text' => implode("\n", $slide['points'] ?? []),
-        'table_col_1' => $headers[0] ?? '',
-        'table_col_2' => $headers[1] ?? '',
+        'table_headers_text' => implode(' | ', $headers),
         'table_rows_text' => $rows,
         'note_text' => $slide['note_text'] ?? '',
     ];
@@ -153,17 +152,13 @@
                     <label>Bullet / Key Points (one per line, use &quot;Label: text&quot; to bold prefix)</label>
                     <textarea data-field="points_text" style="min-height:85px" placeholder="Protocol: GnRH antagonist.&#10;Gonadotropin: Recombinant FSH...">${esc(slide.points_text)}</textarea>
                 </div>
-                <div class="field">
-                    <label>Table Column 1 Header (optional)</label>
-                    <input class="control" data-field="table_col_1" type="text" value="${esc(slide.table_col_1)}" placeholder="e.g. Investigation">
-                </div>
-                <div class="field">
-                    <label>Table Column 2 Header (optional)</label>
-                    <input class="control" data-field="table_col_2" type="text" value="${esc(slide.table_col_2)}" placeholder="e.g. Result">
+                <div class="field full">
+                    <label>Table Headers (optional, separate columns with |)</label>
+                    <input class="control" data-field="table_headers_text" type="text" value="${esc(slide.table_headers_text)}" placeholder="e.g. Investigation | Result  OR  Parameter | Cycle 1 | Cycle 2">
                 </div>
                 <div class="field full">
-                    <label>Table Rows (one per line: Column 1 | Column 2)</label>
-                    <textarea data-field="table_rows_text" style="min-height:95px" placeholder="AMH (Roche Elecsys AMH Plus) | 0.65 ng/mL&#10;Day-3 FSH | 12.2 IU/L">${esc(slide.table_rows_text)}</textarea>
+                    <label>Table Rows (one per line, separate columns with |)</label>
+                    <textarea data-field="table_rows_text" style="min-height:95px" placeholder="AMH (ng/mL) | 2.2 | 2.0 | 2.1&#10;Day-3 FSH (IU/L) | 6.8 | 7.1 | 6.9">${esc(slide.table_rows_text)}</textarea>
                 </div>
                 <div class="field full">
                     <label>Bottom Note (optional)</label>

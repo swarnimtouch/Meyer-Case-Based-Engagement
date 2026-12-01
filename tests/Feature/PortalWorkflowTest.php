@@ -23,20 +23,11 @@ class PortalWorkflowTest extends TestCase
             'email' => 'doctor@example.com', 'city' => 'Delhi', 'state' => 'Delhi',
             'password' => 'Doctor@123', 'is_active' => true,
         ]);
-        $question = Question::create([
-            'question_title' => 'Clinical assessment and diagnosis',
-            'question_text' => 'Which value is normal?', 'answer_type' => 'radio',
-            'options' => ['Option A', 'Option B'], 'correct_answer' => ['Option B'],
-            'correct_answer_description' => 'Option B is the expected value.',
-            'status' => 'active', 'sort_order' => 1,
-        ]);
+
         Question::create([
-            'question_text' => 'What is your next observation?', 'answer_type' => 'text',
-            'status' => 'active', 'sort_order' => 2,
-        ]);
-        Question::create([
+            'case_number' => 1,
             'question_text' => 'Hidden question', 'answer_type' => 'text',
-            'status' => 'inactive', 'sort_order' => 3,
+            'status' => 'inactive', 'sort_order' => 99,
         ]);
 
         $this->withSession(['assessment_doctor_id' => $doctor->id])
@@ -49,17 +40,33 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('logo.png')
             ->assertSee('Case 1')
             ->assertSee('Case 2')
-            ->assertSee('Diminished Ovarian Reserve with Documented Poor Ovarian Response')
             ->assertSee('Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
-            ->assertSee('Open Case 2');
+            ->assertSee('Open Case 1');
 
-        $this->withSession(['assessment_doctor_id' => $doctor->id])
-            ->get(route('doctor.case.show', 2))
+        $caseOnePage = $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.case.show', 1))
             ->assertOk()
             ->assertSee('id="fullscreenToggleBtn"', false)
-            ->assertSee('CASE 2: Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
+            ->assertSee('id="backToCasesBtn"', false)
+            ->assertSee('<i class="fa-solid fa-arrow-left"></i>', false)
+            ->assertDontSee('fa-folder-open')
+            ->assertSee('CASE 1: Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
+            ->assertSee('Patient profile')
+            ->assertSee('Relevant clinical details:')
             ->assertSee('0.78 ng/mL')
-            ->assertSee('12.6 ng/mL');
+            ->assertSee('48 million/mL')
+            ->assertSee('Female reproductive tract assessment')
+            ->assertSee('Review the case and answer all clinical questions and MCQs.')
+            ->assertSee('Start Question')
+            ->assertDontSee('Questions for participants')
+            ->assertDontSee('Clinical Question 1');
+
+        $caseOneHtml = $caseOnePage->getContent();
+        $qaPos = strpos($caseOneHtml, 'id="qaStageWrap"');
+        $backPos = strpos($caseOneHtml, 'id="backToCasesBtn"');
+        $this->assertNotFalse($backPos);
+        $this->assertNotFalse($qaPos);
+        $this->assertLessThan($qaPos, $backPos);
 
         CaseStudy::create([
             'case_number' => 99,
@@ -71,61 +78,161 @@ class PortalWorkflowTest extends TestCase
             ->get(route('doctor.case.show', 99))
             ->assertRedirect(route('doctor.cases'));
 
-        $this->withSession(['assessment_doctor_id' => $doctor->id])
-            ->get(route('doctor.case.show', 1))
-            ->assertOk()
-            ->assertSee('id="fullscreenToggleBtn"', false)
-            ->assertSee('CASE 1: Diminished Ovarian Reserve')
-            ->assertSee('Ovarian reserve assessment')
-            ->assertSee('0.65 ng/mL')
-            ->assertSee('Previous IVF cycle')
-            ->assertSee('Treatment outcomes')
-            ->assertSee('Other fertility evaluation')
-            ->assertSee('Participant instructions')
-            ->assertSee('Start Question');
+        $caseOneQuestions = Question::where('case_number', 1)
+            ->where('status', 'active')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $this->assertCount(4, $caseOneQuestions);
+        [$mcq1, $mcq2, $mcq3, $openEnded] = $caseOneQuestions->all();
 
         $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->get(route('doctor.questions'))
             ->assertOk()
             ->assertSee('id="fullscreenToggleBtn"', false)
-            ->assertSee('Clinical assessment and diagnosis')
-            ->assertSee('Which value is normal?')
-            ->assertSee('Submit Answer')
+            ->assertDontSee('id="backToCasesBtn"', false)
+            ->assertSee('MCQ 1')
+            ->assertSee('POSEIDON classification')
+            ->assertSee('<span id="qaSubmitLabel">Next</span>', false)
+            ->assertDontSee('<span id="qaSubmitLabel">Submit Answer</span>', false)
             ->assertDontSee('Hidden question');
 
-        $response = $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
-            ->postJson(route('doctor.questions.store', $question), ['answer' => 'Option B']);
-
-        $response->assertOk()
+        $resp1 = $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->postJson(route('doctor.questions.store', $mcq1), ['answer' => 'C. Group 3']);
+        $resp1->assertOk()
             ->assertJson([
                 'answered' => 1,
-                'total' => 2,
+                'total' => 4,
                 'is_complete' => false,
             ])
-            ->assertJsonPath('next_question.question_text', 'What is your next observation?');
-        $storedResponse = DoctorResponse::firstOrFail();
-        $this->assertTrue($storedResponse->is_correct);
-        $this->assertSame(1, $storedResponse->case_number);
+            ->assertJsonMissing(['is_correct' => true])
+            ->assertJsonPath('next_question.question_title', 'MCQ 2');
+        $this->assertTrue(DoctorResponse::where('question_id', $mcq1->id)->firstOrFail()->is_correct);
+
+        $resp2 = $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->postJson(route('doctor.questions.store', $mcq2), ['answer' => 'D. No, because only one Bologna criterion is currently documented.']);
+        $resp2->assertOk()
+            ->assertJson(['answered' => 2, 'total' => 4, 'is_complete' => false])
+            ->assertJsonPath('next_question.question_title', 'MCQ 3');
+        $this->assertTrue(DoctorResponse::where('question_id', $mcq2->id)->firstOrFail()->is_correct);
+
+        $resp3 = $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->postJson(route('doctor.questions.store', $mcq3), ['answer' => 'A. Higher oocyte yield, improved fertilization rate and an increased number of high-quality embryos.']);
+        $resp3->assertOk()
+            ->assertJson(['answered' => 3, 'total' => 4, 'is_complete' => false])
+            ->assertJsonPath('next_question.question_title', 'Open-ended clinical question');
+        $this->assertTrue(DoctorResponse::where('question_id', $mcq3->id)->firstOrFail()->is_correct);
 
         $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->get(route('doctor.questions'))
             ->assertOk()
-            ->assertSee('What is your next observation?')
+            ->assertSee('Open-ended clinical question')
+            ->assertDontSee('Open-ended clinical question for Case 1')
+            ->assertSee('how would you assess her reproductive potential')
+            ->assertSee('<span id="qaSubmitLabel">Submit Answer</span>', false)
             ->assertDontSee('Your answer')
-            ->assertDontSee('Option B is the expected value.');
+            ->assertDontSee('class="feedback-status"', false)
+            ->assertDontSee('id="backToCasesBtn"', false);
 
-        $secondQuestion = Question::where('question_text', 'What is your next observation?')->firstOrFail();
         $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
-            ->post(route('doctor.questions.store', $secondQuestion), ['answer' => 'Second answer'])
+            ->post(route('doctor.questions.store', $openEnded), ['answer' => 'DOR in a younger patient; proceed to IVF after counseling.'])
             ->assertRedirect(route('doctor.questions'));
 
         $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->get(route('doctor.questions'))
             ->assertOk()
-            ->assertSee('MODERATOR BRIEF')
-            ->assertSee('Complete Assessment')
+            ->assertDontSee('MODERATOR BRIEF')
+            ->assertDontSee('MCQ 1')
+            ->assertSee('body:has(#thankYouBanner.visible) .register-card.case-card', false)
+            ->assertSee('class="success-banner visible"', false)
             ->assertSee('Thank You, Dr. Test')
             ->assertSee(route('doctors.create'), false);
+    }
+
+    public function test_case_two_content_multitable_mcqs_and_open_ended_flow(): void
+    {
+        $doctor = Doctor::create([
+            'name' => 'Dr. Case Two', 'degree' => 'MD', 'mobile_number' => '9876543222',
+            'email' => 'casetwo@example.com', 'city' => 'Mumbai', 'state' => 'Maharashtra',
+            'is_active' => true,
+        ]);
+
+        $caseTwoPage = $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.case.show', 2))
+            ->assertOk()
+            ->assertSee('CASE 2: Unexpected Poor Ovarian Response Despite Apparently Adequate Ovarian Reserve')
+            ->assertSee('Before IVF 1')
+            ->assertSee('Before IVF 2')
+            ->assertSee('Current')
+            ->assertSee('IVF Cycle 1')
+            ->assertSee('IVF Cycle 2')
+            ->assertSee('clinical-table--multi')
+            ->assertSee('border-right: 1px solid #e2e7ef', false)
+            ->assertSee('Six follicles 10–12 mm')
+            ->assertSee('Review the case and answer all clinical questions and MCQs.')
+            ->assertDontSee('Questions for participants')
+            ->assertDontSee('Clinical Question 1');
+
+        $caseTwoHtml = $caseTwoPage->getContent();
+        $tablePos = strpos($caseTwoHtml, 'Before IVF 1');
+        $amhNotePos = strpos($caseTwoHtml, 'All AMH measurements were performed using the Roche Elecsys AMH Plus assay');
+        $tshNotePos = strpos($caseTwoHtml, 'TSH was 2.0 mIU/L and prolactin was 14 ng/mL.');
+        $this->assertNotFalse($tablePos);
+        $this->assertNotFalse($amhNotePos);
+        $this->assertNotFalse($tshNotePos);
+        $this->assertLessThan($amhNotePos, $tablePos);
+        $this->assertLessThan($tshNotePos, $amhNotePos);
+
+        $caseTwoQuestions = Question::where('case_number', 2)
+            ->where('status', 'active')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $this->assertCount(4, $caseTwoQuestions);
+        [$mcq1, $mcq2, $mcq3, $openEnded] = $caseTwoQuestions->all();
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 2])
+            ->postJson(route('doctor.questions.store', $mcq1), ['answer' => 'A. Group 1a'])
+            ->assertOk()
+            ->assertJson(['answered' => 1, 'total' => 4, 'is_complete' => false])
+            ->assertJsonPath('next_question.question_title', 'MCQ 2');
+        $this->assertTrue(DoctorResponse::where('question_id', $mcq1->id)->firstOrFail()->is_correct);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 2])
+            ->postJson(route('doctor.questions.store', $mcq2), ['answer' => 'B. A high proportion of the baseline antral follicle cohort resulted in retrieved oocytes, indicating optimal ovarian sensitivity.'])
+            ->assertOk()
+            ->assertJson(['answered' => 2, 'total' => 4, 'is_complete' => false])
+            ->assertJsonPath('next_question.question_title', 'MCQ 3');
+        $this->assertFalse(DoctorResponse::where('question_id', $mcq2->id)->firstOrFail()->is_correct);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 2])
+            ->postJson(route('doctor.questions.store', $mcq3), ['answer' => 'A. Increased oocyte yield, higher peak estradiol levels and improvements in selected embryological parameters.'])
+            ->assertOk()
+            ->assertJson(['answered' => 3, 'total' => 4, 'is_complete' => false])
+            ->assertJsonPath('next_question.question_title', 'Open-ended clinical question');
+        $this->assertTrue(DoctorResponse::where('question_id', $mcq3->id)->firstOrFail()->is_correct);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 2])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee('Open-ended clinical question')
+            ->assertDontSee('for Case 2')
+            ->assertSee('repeated low oocyte yield following IVF stimulation')
+            ->assertSee('<span id="qaSubmitLabel">Submit Answer</span>', false);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 2])
+            ->postJson(route('doctor.questions.store', $openEnded), ['answer' => 'POSEIDON Group 1a suboptimal responder.'])
+            ->assertOk()
+            ->assertJson(['answered' => 4, 'total' => 4, 'is_complete' => true]);
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $this->actingAs($admin)->get(route('admin.doctors.index'))
+            ->assertOk()
+            ->assertSee('Correct</span>', false)
+            ->assertSee('Incorrect</span>', false)
+            ->assertSee('Correct Answer:</strong>', false)
+            ->assertSee('A. A relatively low proportion of the baseline antral follicle cohort resulted in retrieved oocytes, suggesting suboptimal ovarian responsiveness to stimulation.')
+            ->assertSee('Subjective</span>', false);
     }
 
     public function test_sub_admin_cannot_access_question_management(): void
@@ -199,7 +306,7 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('Dynamic questions')
             ->assertSee('status-switch')
             ->assertSee('dataTables.responsive.min.js')
-            ->assertSee('Showing 0 to 0 of 0 questions');
+            ->assertSee('Showing 1 to 8 of 8 questions');
         $this->actingAs($admin)->get(route('admin.settings.edit'))->assertOk()->assertSee('Project title');
         $export = $this->actingAs($admin)->get(route('admin.responses.export'));
         $export->assertOk()->assertHeader('content-type', 'application/vnd.ms-excel');
@@ -375,6 +482,8 @@ class PortalWorkflowTest extends TestCase
 
     public function test_checkbox_question_keeps_submit_button_visible(): void
     {
+        Question::where('case_number', 1)->delete();
+
         $doctor = Doctor::create([
             'name' => 'Dr. Checkbox',
             'degree' => 'MBBS',
@@ -401,6 +510,7 @@ class PortalWorkflowTest extends TestCase
 
     public function test_case_questions_are_filtered_by_case_number_and_shown_in_admin_table(): void
     {
+        Question::where('case_number', 1)->delete();
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
         $this->actingAs($admin)->post(route('admin.questions.store'), [
