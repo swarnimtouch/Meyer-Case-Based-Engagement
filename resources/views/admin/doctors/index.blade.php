@@ -6,14 +6,45 @@
 @section('content')
 <section class="panel">
     <div class="panel-head">
-        <div><h2><i class="fa-solid fa-user-doctor" style="color:var(--brand-red);margin-right:7px"></i>Registered Doctors</h2><div class="hint">One doctor per row with all submitted answers</div></div>
-        <div style="display:flex;gap:9px;flex-wrap:wrap"><form class="search"><input name="search" value="{{ $search }}" placeholder="Search doctor"><button class="button" type="submit">Search</button>@if($search !== '')<a class="button secondary" href="{{ route('admin.doctors.index') }}"><i class="fa-solid fa-rotate-left" style="margin-right:5px"></i>Reset</a>@endif</form><a class="button" href="{{ route('admin.responses.export') }}"><i class="fa-solid fa-file-excel" style="margin-right:6px"></i>Export Excel</a></div>
+        <div>
+            <h2><i class="fa-solid fa-user-doctor" style="color:var(--brand-red);margin-right:7px"></i>Registered Doctors</h2>
+            <div class="hint">One doctor per row with all submitted answers</div>
+        </div>
+        <div class="doctors-toolbar" style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+            <form class="search" method="GET" action="{{ route('admin.doctors.index') }}">
+                <select name="case" id="doctorCaseFilter" aria-label="Filter by case" onchange="this.form.submit()">
+                    <option value="">All Cases</option>
+                    <option value="1" @selected(($caseFilter ?? null) === 1)>Case 1</option>
+                    <option value="2" @selected(($caseFilter ?? null) === 2)>Case 2</option>
+                </select>
+                <input name="search" value="{{ $search }}" placeholder="Search doctor">
+                <button class="button" type="submit">Search</button>
+                @if($search !== '' || ($caseFilter ?? null))
+                    <a class="button secondary" href="{{ route('admin.doctors.index') }}"><i class="fa-solid fa-rotate-left" style="margin-right:5px"></i>Reset</a>
+                @endif
+            </form>
+            <a class="button" href="{{ route('admin.responses.export') }}"><i class="fa-solid fa-file-excel" style="margin-right:6px"></i>Export Excel</a>
+        </div>
     </div>
+
     <div class="table-wrap">
-        <table style="min-width:1280px">
-            <thead><tr><th>Doctor Name</th><th>Specialty</th><th>Email</th><th>Phone Number</th><th>State</th><th>City</th><th>Case</th><th>Responses</th><th>Registered At</th><th>Action</th></tr></thead>
+        <table id="doctorsTable" class="display responsive" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Specialty</th>
+                    <th>Email</th>
+                    <th>Phone Number</th>
+                    <th>State</th>
+                    <th>City</th>
+                    <th>Case</th>
+                    <th>Responses</th>
+                    <th>Registered At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
             <tbody>
-            @forelse($doctors as $doctor)
+            @foreach($doctors as $doctor)
                 @php($caseLabel = $doctor->caseLabel())
                 <tr>
                     <td><strong>{{ $doctor->name }}</strong></td>
@@ -23,49 +54,132 @@
                     <td>{{ $doctor->state }}</td>
                     <td>{{ $doctor->city }}</td>
                     <td style="white-space:nowrap"><span class="badge {{ $caseLabel === 'Not selected' ? 'neutral' : 'active' }}">{{ $caseLabel }}</span></td>
-                    <td>@if($doctor->responses_count)<button type="button" class="button small secondary response-toggle" aria-expanded="false" aria-controls="responses-{{ $doctor->id }}" data-count="{{ $doctor->responses_count }}"><i class="fa-solid fa-eye" style="margin-right:5px"></i>View Responses ({{ $doctor->responses_count }})</button>@else<span class="muted">No responses</span>@endif</td>
+                    <td>
+                        @if($doctor->responses_count)
+                            <button type="button" class="button small secondary response-toggle" aria-expanded="false" aria-controls="responses-{{ $doctor->id }}" data-doctor-name="{{ $doctor->name }}" data-case-label="{{ $caseLabel }}" data-count="{{ $doctor->responses_count }}">
+                                <i class="fa-solid fa-eye" style="margin-right:5px"></i>View Responses ({{ $doctor->responses_count }})
+                            </button>
+                        @else
+                            <span class="muted">No responses</span>
+                        @endif
+                    </td>
                     <td style="white-space:nowrap">{{ $doctor->created_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST</td>
-                    <td><form class="delete-form" method="POST" action="{{ route('admin.doctors.destroy', $doctor) }}" data-title="Delete {{ $doctor->name }}?" data-message="The doctor and every submitted response will be permanently deleted.">@csrf @method('DELETE')<button class="button small danger" type="submit"><i class="fa-solid fa-trash" style="margin-right:5px"></i>Delete</button></form></td>
+                    <td>
+                        <form class="delete-form" method="POST" action="{{ route('admin.doctors.destroy', $doctor) }}" data-title="Delete {{ $doctor->name }}?" data-message="The doctor and every submitted response will be permanently deleted.">
+                            @csrf @method('DELETE')
+                            <button class="button small danger" type="submit"><i class="fa-solid fa-trash" style="margin-right:5px"></i>Delete</button>
+                        </form>
+                    </td>
                 </tr>
-                @if($doctor->responses_count)
-                    <tr id="responses-{{ $doctor->id }}" class="responses-detail" hidden>
-                        <td colspan="10">
-                            <div class="response-panel">
-                                <div class="response-panel-title">{{ $doctor->name }}: Questions and Answers ({{ $caseLabel }})</div>
-                                <table class="response-table">
-                                    <thead><tr><th style="width:55px">#</th><th style="width:90px">Case</th><th>Question</th><th>Answer</th></tr></thead>
-                                    <tbody>@foreach($doctor->responses as $response)<tr><td>{{ $loop->iteration }}</td><td><span class="badge neutral">Case {{ $response->case_number ?? $response->question?->case_number ?? 1 }}</span></td><td>@if($response->question?->question_title)<div style="font-size:11px;font-weight:700;color:var(--brand-red);margin-bottom:2px">{{ $response->question->question_title }}</div>@endif{{ $response->question?->question_text ?? 'Deleted question' }}</td><td>{{ implode(', ', $response->answer) }}</td></tr>@endforeach</tbody>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
-                @endif
-            @empty
-                <tr><td colspan="10" class="muted">No doctors found.</td></tr>
-            @endforelse
+            @endforeach
             </tbody>
         </table>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px">
-        <div class="hint">Showing {{ $doctors->firstItem() ?? 0 }} to {{ $doctors->lastItem() ?? 0 }} of {{ $doctors->total() }} doctors</div>
-        <div class="pager" style="margin-top:0">
-            @if($doctors->onFirstPage())<span>Previous</span>@else<a href="{{ $doctors->previousPageUrl() }}">Previous</a>@endif
-            @foreach($doctors->getUrlRange(max(1,$doctors->currentPage()-2),min($doctors->lastPage(),$doctors->currentPage()+2)) as $page => $url)<a href="{{ $url }}" class="{{ $page === $doctors->currentPage() ? 'current' : '' }}">{{ $page }}</a>@endforeach
-            @if($doctors->hasMorePages())<a href="{{ $doctors->nextPageUrl() }}">Next</a>@else<span>Next</span>@endif
-        </div>
+        <div class="dt-ssr-summary hint">Showing {{ $doctors->count() ? 1 : 0 }} to {{ $doctors->count() }} of {{ $doctors->count() }} doctors</div>
     </div>
 </section>
+
+<div id="doctorResponsesStorage" hidden>
+    @foreach($doctors as $doctor)
+        @if($doctor->responses_count)
+            @php($caseLabel = $doctor->caseLabel())
+            <div id="responses-{{ $doctor->id }}" class="responses-detail" hidden>
+                <div class="response-panel">
+                    <div class="response-panel-title">{{ $doctor->name }}: Questions and Answers ({{ $caseLabel }})</div>
+                    <table class="response-table">
+                        <thead><tr><th style="width:55px">#</th><th style="width:90px">Case</th><th>Question</th><th>Answer</th></tr></thead>
+                        <tbody>
+                            @foreach($doctor->responses as $response)
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td><span class="badge neutral">Case {{ $response->case_number ?? $response->question?->case_number ?? 1 }}</span></td>
+                                    <td>
+                                        @if($response->question?->question_title)
+                                            <div style="font-size:11px;font-weight:700;color:var(--brand-red);margin-bottom:2px">{{ $response->question->question_title }}</div>
+                                        @endif
+                                        {{ $response->question?->question_text ?? 'Deleted question' }}
+                                    </td>
+                                    <td>{{ implode(', ', $response->answer) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
+    @endforeach
+</div>
+
+<div class="success-banner" id="doctorQaModal" role="dialog" aria-modal="true" aria-labelledby="qaModalTitle">
+    <div class="qa-modal">
+        <div class="qa-modal-header">
+            <div class="qa-doc-meta">
+                <h3 id="qaModalTitle">Doctor Responses</h3>
+                <p id="qaModalSubtitle"></p>
+            </div>
+            <button type="button" class="qa-close-icon" id="qaModalCloseTop" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="qa-modal-body" id="qaModalBody"></div>
+        <div class="qa-modal-footer">
+            <button type="button" class="button secondary" id="qaModalCloseBottom">Close</button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
-<style>.responses-detail>td{padding:0 11px 14px;background:#fff9f9}.response-panel{padding:14px;border:1px solid #f0d3d6;border-radius:10px;background:#fff}.response-panel-title{margin-bottom:10px;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;color:var(--brand-red)}.response-table{min-width:720px}.response-table th{background:#fff2f3}.response-table td{vertical-align:top;line-height:1.5}.pager a.current{background:var(--brand-red);border-color:var(--brand-red);color:#fff}</style>
+<style>
+    .response-panel{padding:4px 0;overflow-x:auto}.response-panel-title{display:none}.response-table{width:100%;border-collapse:collapse}.response-table th{background:#fff2f3}.response-table td{vertical-align:top;line-height:1.5}@media(max-width:600px){.doctors-toolbar{width:100%}.doctors-toolbar .button{flex:0 0 auto}}
+</style>
 <script>
-document.querySelectorAll('.response-toggle').forEach(button=>button.addEventListener('click',()=>{
-    const detail=document.getElementById(button.getAttribute('aria-controls'));
-    const opening=detail.hidden;
-    detail.hidden=!opening;
-    button.setAttribute('aria-expanded',opening?'true':'false');
-    button.innerHTML=opening?'<i class="fa-solid fa-eye-slash" style="margin-right:5px"></i>Hide Responses':'<i class="fa-solid fa-eye" style="margin-right:5px"></i>View Responses ('+button.dataset.count+')';
-}));
+$(function () {
+    $('#doctorsTable').DataTable({
+        responsive: true,
+        pageLength: 10,
+        order: [],
+        language: {
+            emptyTable: 'No doctors found.',
+            search: 'Filter:',
+            searchPlaceholder: 'Search table...'
+        },
+        columnDefs: [
+            { responsivePriority: 1, targets: 0 },
+            { responsivePriority: 2, targets: 6 },
+            { responsivePriority: 3, targets: 7, orderable: false, searchable: false },
+            { responsivePriority: 4, targets: 9, orderable: false, searchable: false },
+            { responsivePriority: 5, targets: 1 },
+            { responsivePriority: 6, targets: 3 },
+            { responsivePriority: 7, targets: 2 },
+            { responsivePriority: 8, targets: 4 },
+            { responsivePriority: 9, targets: 5 },
+            { responsivePriority: 10, targets: 8 }
+        ]
+    });
+
+    const modal = document.getElementById('doctorQaModal');
+    const modalTitle = document.getElementById('qaModalTitle');
+    const modalSubtitle = document.getElementById('qaModalSubtitle');
+    const modalBody = document.getElementById('qaModalBody');
+
+    function closeQaModal() {
+        modal.classList.remove('visible');
+    }
+
+    $(document).on('click', '.response-toggle', function () {
+        const targetId = this.getAttribute('aria-controls');
+        const source = document.getElementById(targetId);
+        if (!source) return;
+
+        modalTitle.textContent = (this.dataset.doctorName || 'Doctor') + ' — Responses';
+        modalSubtitle.textContent = (this.dataset.caseLabel || '') + ' • ' + (this.dataset.count || '0') + ' response(s)';
+        modalBody.innerHTML = source.innerHTML;
+        modal.classList.add('visible');
+    });
+
+    document.getElementById('qaModalCloseTop').addEventListener('click', closeQaModal);
+    document.getElementById('qaModalCloseBottom').addEventListener('click', closeQaModal);
+    modal.addEventListener('click', event => {
+        if (event.target === modal) closeQaModal();
+    });
+});
 </script>
 @endpush

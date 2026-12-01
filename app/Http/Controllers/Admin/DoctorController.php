@@ -23,9 +23,14 @@ class DoctorController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search'));
+        $caseFilter = in_array((int) $request->query('case'), [1, 2], true) ? (int) $request->query('case') : null;
         $doctors = Doctor::query()
             ->with(['responses.question'])
             ->withCount('responses')
+            ->when($caseFilter, fn ($query) => $query->where(function ($inner) use ($caseFilter) {
+                $inner->where('selected_case', $caseFilter)
+                    ->orWhereHas('responses', fn ($responseQuery) => $responseQuery->where('case_number', $caseFilter));
+            }))
             ->when($search, fn ($query) => $query->where(function ($inner) use ($search) {
                 $inner->where('name', 'like', "%{$search}%")
                     ->orWhere('degree', 'like', "%{$search}%")
@@ -34,9 +39,10 @@ class DoctorController extends Controller
                     ->orWhere('state', 'like', "%{$search}%")
                     ->orWhere('city', 'like', "%{$search}%");
             }))
-            ->latest()->paginate(10)->withQueryString();
+            ->latest()
+            ->get();
 
-        return view('admin.doctors.index', compact('doctors', 'search'));
+        return view('admin.doctors.index', compact('doctors', 'search', 'caseFilter'));
     }
 
     public function toggle(Doctor $doctor): RedirectResponse

@@ -150,6 +150,8 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('Specialty')
             ->assertSee('Phone Number')
             ->assertSee('<th>Case</th>', false)
+            ->assertSee('id="doctorCaseFilter"', false)
+            ->assertSee('dataTables.responsive.min.js')
             ->assertSee('Registered At')
             ->assertSee('Showing 0 to 0 of 0 doctors')
             ->assertSee('sweetalert2@11')
@@ -161,6 +163,7 @@ class PortalWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Dynamic questions')
             ->assertSee('status-switch')
+            ->assertSee('dataTables.responsive.min.js')
             ->assertSee('Showing 0 to 0 of 0 questions');
         $this->actingAs($admin)->get(route('admin.settings.edit'))->assertOk()->assertSee('Project title');
         $export = $this->actingAs($admin)->get(route('admin.responses.export'));
@@ -413,5 +416,9 @@ class PortalWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Dr. Case One')
             ->assertSee('Case 1');
+
+        $this->actingAs($admin)->get(route('admin.doctors.index', ['case' => 2]))
+            ->assertOk()
+            ->assertDontSee('Dr. Case One');
     }
 }

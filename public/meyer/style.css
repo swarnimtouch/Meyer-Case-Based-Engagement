@@ -695,17 +695,16 @@ label.error {
    Admin Dashboard (admin.html)
    ========================================== */
 body.admin-body {
-  height: auto;
-  min-height: 100dvh;
-  max-height: none;
-  overflow-x: hidden;
-  overflow-y: auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
 }
 
 .admin-layout {
   width: 100%;
-  min-height: 100dvh;
+  height: 100dvh;
   display: flex;
+  overflow: hidden;
 }
 
 /* Fixed Left Sidebar (Never scrolls when page scrolls) */
@@ -849,16 +848,18 @@ body.admin-body {
   z-index: 90;
 }
 
-/* Main Admin Panel (Offset by fixed 245px sidebar) */
+/* Main Admin Panel (Offset by fixed 245px sidebar; scrolls independently) */
 .admin-main {
   flex: 1;
   margin-left: 245px;
-  min-height: 100dvh;
+  height: 100dvh;
   min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 18px 24px;
+  padding: 18px 24px 28px;
 }
 
 /* Top Bar */
@@ -1268,6 +1269,15 @@ table.dataTable tbody tr:hover {
 }
 
 @media (max-width: 680px) {
+  .admin-main {
+    padding: 12px 12px 24px;
+    gap: 12px;
+  }
+
+  .admin-topbar {
+    padding: 10px 12px;
+  }
+
   .stats-grid {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -1279,5 +1289,26 @@ table.dataTable tbody tr:hover {
 
   .table-hint {
     display: none;
+  }
+
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter {
+    float: none !important;
+    text-align: left !important;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    width: 100%;
+    margin-left: 0 !important;
+    margin-top: 4px;
+  }
+
+  .dataTables_wrapper .dataTables_info,
+  .dataTables_wrapper .dataTables_paginate {
+    float: none !important;
+    text-align: center !important;
+    padding-top: 8px !important;
   }
 }
