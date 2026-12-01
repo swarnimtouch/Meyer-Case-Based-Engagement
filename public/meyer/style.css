@@ -118,7 +118,7 @@ body {
 }
 
 .bottom-logo-img {
-  height: clamp(42px, 5.8dvh, 62px);
+  height: clamp(54px, 7.2dvh, 78px);
   width: auto;
   object-fit: contain;
   display: block;
@@ -147,7 +147,7 @@ body.auth-bg-page {
 }
 
 body.auth-bg-page .logo-img {
-  height: clamp(86px, 13.5dvh, 120px);
+  height: clamp(96px, 15dvh, 136px);
 }
 
 /* Responsive Inside Background for Post-Registration Doctor Pages */
@@ -1444,7 +1444,7 @@ table.dataTable tbody tr:hover {
 }
 
 .register-form-card .bottom-logo-img {
-  height: clamp(54px, 7.6dvh, 80px);
+  height: clamp(70px, 9.8dvh, 106px);
 }
 
 .register-form-card .form-list {
@@ -1475,7 +1475,7 @@ table.dataTable tbody tr:hover {
   }
 
   .register-form-card .bottom-logo-img {
-    height: 66px;
+    height: 84px;
   }
 }
 
@@ -1502,7 +1502,7 @@ table.dataTable tbody tr:hover {
   }
 
   .bottom-logo-img {
-    height: 58px;
+    height: 74px;
   }
 
   .register-form-card .partner-logo-fertivision {
@@ -1514,7 +1514,7 @@ table.dataTable tbody tr:hover {
   }
 
   .register-form-card .bottom-logo-img {
-    height: 78px;
+    height: 100px;
   }
 
   body.auth-bg-page .register-card.login-card {
@@ -1626,7 +1626,7 @@ table.dataTable tbody tr:hover {
   }
 
   .bottom-logo-img {
-    height: 64px;
+    height: 82px;
   }
 
   .register-form-card .partner-logo-fertivision {
@@ -1638,7 +1638,7 @@ table.dataTable tbody tr:hover {
   }
 
   .register-form-card .bottom-logo-img {
-    height: 86px;
+    height: 112px;
   }
 
   body.auth-bg-page .register-card.login-card {
