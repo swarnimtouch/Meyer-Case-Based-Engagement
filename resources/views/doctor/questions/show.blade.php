@@ -23,10 +23,12 @@
     .moderator-brief-body {
         display: flex;
         flex-direction: column;
-        gap: clamp(8px, 1.3dvh, 12px);
+        gap: clamp(8px, 1.3dvh, 14px);
         flex: 1;
         min-height: 0;
-        overflow: hidden;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 8px;
     }
     .moderator-brief-head {
         display: flex;
@@ -50,6 +52,33 @@
         font-size: clamp(11.5px, 1.5dvh, 13px);
         line-height: 1.5;
         color: #242933;
+    }
+    @media (min-width: 1200px) {
+        .question-title {
+            font-size: 16.5px;
+            margin-bottom: 6px;
+        }
+        .moderator-brief-title {
+            font-size: 18.5px;
+        }
+        .moderator-brief-card {
+            padding: 15px 18px;
+            font-size: 14.5px;
+            line-height: 1.58;
+        }
+    }
+    @media (min-width: 1600px) {
+        .question-title {
+            font-size: 18px;
+        }
+        .moderator-brief-title {
+            font-size: 20px;
+        }
+        .moderator-brief-card {
+            padding: 17px 20px;
+            font-size: 15.5px;
+            line-height: 1.62;
+        }
     }
     @media (max-height: 760px) and (min-width: 601px) {
         .moderator-brief-card {
@@ -114,24 +143,24 @@
                     <div class="footer-note"><i class="fa-solid fa-shield-heart"></i> Responses are reviewed by the Meyer Vitabiotics Medical Board.</div>
                 </div>
             </form>
-        @elseif($isComplete)
+        @elseif($isComplete && !empty($caseStudy?->moderator_brief))
+            @php($briefParagraphs = collect(preg_split('/\r\n|\r|\n/', (string) $caseStudy->moderator_brief))->map(fn ($line) => trim($line))->filter())
             <div class="moderator-brief-shell">
                 <div class="moderator-brief-body">
                     <div class="moderator-brief-head">
                         <div><span class="question-badge">MODERATOR BRIEF</span></div>
-                        <h2 class="moderator-brief-title">CASE 1: Diminished Ovarian Reserve with Documented Poor Ovarian Response</h2>
+                        <h2 class="moderator-brief-title">CASE {{ $caseStudy->case_number }}: {{ $caseStudy->title }}</h2>
                     </div>
-                    <div class="moderator-brief-card">
-                        This case assesses participants&rsquo; ability to integrate ovarian reserve markers with an actual previous IVF response in a 38-year-old woman. The discussion should cover the diagnosis and classification of diminished ovarian reserve and poor ovarian response, interpretation of AMH/AFC and previous stimulation outcomes, and the relevance of the Bologna and POSEIDON frameworks. Participants should also identify relevant additional history and investigations, critically review the previous stimulation and embryology outcomes, and propose an individualized subsequent IVF strategy, including gonadotropin selection, dosing, trigger considerations and the evidence for adjunctive therapies.
-                    </div>
-                    <div class="moderator-brief-card">
-                        Moderators should look for realistic counseling that incorporates the patient's age, limited oocyte yield, own-oocyte preference and alternative reproductive options. The emphasis should be on sound clinical reasoning, appropriate investigation and evidence-based individualization rather than a single prescribed treatment protocol. More than one management approach may be defensible; moderators should retain independent clinical judgment.
-                    </div>
+                    @foreach($briefParagraphs as $briefParagraph)
+                        <div class="moderator-brief-card">{{ $briefParagraph }}</div>
+                    @endforeach
                 </div>
                 <div class="form-footer">
                     <button type="button" class="btn-submit" id="openThankYouBtn"><span>Complete Assessment</span><i class="fa-solid fa-check"></i></button>
                 </div>
             </div>
+        @elseif($isComplete)
+            <div class="empty-state"><p>Your assessment has been submitted.</p></div>
         @elseif($total === 0)
             <div class="empty-state">
                 <div>
@@ -147,7 +176,7 @@
 
 @if($isComplete)
     @php($displayDoctorName = str_starts_with(strtolower(trim($doctor->name)), 'dr.') ? trim($doctor->name) : 'Dr. ' . trim($doctor->name))
-    <div class="success-banner" id="thankYouBanner" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+    <div class="success-banner {{ empty($caseStudy?->moderator_brief) ? 'visible' : '' }}" id="thankYouBanner" role="dialog" aria-modal="true" aria-labelledby="complete-title">
         <div class="success-modal">
             <div class="success-icon"><i class="fa-solid fa-check"></i></div>
             <h3 id="complete-title">Thank You, {{ $displayDoctorName }}</h3>

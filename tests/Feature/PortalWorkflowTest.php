@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CaseStudy;
 use App\Models\Doctor;
 use App\Models\DoctorResponse;
 use App\Models\Question;
@@ -44,10 +45,24 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('Case 1')
             ->assertSee('Case 2')
             ->assertSee('Diminished Ovarian Reserve with Documented Poor Ovarian Response')
-            ->assertSee('Coming Soon');
+            ->assertSee('Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
+            ->assertSee('Open Case 2');
 
         $this->withSession(['assessment_doctor_id' => $doctor->id])
             ->get(route('doctor.case.show', 2))
+            ->assertOk()
+            ->assertSee('CASE 2: Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
+            ->assertSee('0.78 ng/mL')
+            ->assertSee('12.6 ng/mL');
+
+        CaseStudy::create([
+            'case_number' => 99,
+            'title' => 'Future Case',
+            'status' => 'coming_soon',
+        ]);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.case.show', 99))
             ->assertRedirect(route('doctor.cases'));
 
         $this->withSession(['assessment_doctor_id' => $doctor->id])
@@ -103,10 +118,14 @@ class PortalWorkflowTest extends TestCase
     {
         $subAdmin = User::factory()->create(['role' => 'sub_admin', 'is_active' => true]);
 
+        $this->actingAs($subAdmin)->get(route('admin.cases.index'))->assertForbidden();
+        $this->actingAs($subAdmin)->get(route('admin.cases.create'))->assertForbidden();
+        $this->actingAs($subAdmin)->post(route('admin.cases.store'), ['case_number' => 3, 'title' => 'Blocked', 'status' => 'active'])->assertForbidden();
         $this->actingAs($subAdmin)->get(route('admin.questions.index'))->assertForbidden();
         $this->actingAs($subAdmin)->get(route('admin.settings.edit'))->assertForbidden();
         $this->actingAs($subAdmin)->get(route('admin.dashboard'))
             ->assertOk()
+            ->assertDontSee('Case Studies')
             ->assertDontSee('Site Settings')
             ->assertDontSee('Questions &amp; Answers', false)
             ->assertSee('Logout');
@@ -156,9 +175,10 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('Showing 0 to 0 of 0 doctors')
             ->assertSee('sweetalert2@11')
             ->assertDontSee('<th>Type</th>', false);
-        $this->actingAs($admin)->get(route('admin.doctors.index', ['search' => 'Dr.']))
+        $this->actingAs($admin)->get(route('admin.doctors.index', ['case' => 1]))
             ->assertOk()
-            ->assertSee('Reset');
+            ->assertSee('Reset')
+            ->assertDontSee('placeholder="Search doctor"', false);
         $this->actingAs($admin)->get(route('admin.questions.index'))
             ->assertOk()
             ->assertSee('Dynamic questions')
@@ -420,5 +440,90 @@ class PortalWorkflowTest extends TestCase
         $this->actingAs($admin)->get(route('admin.doctors.index', ['case' => 2]))
             ->assertOk()
             ->assertDontSee('Dr. Case One');
+    }
+
+    public function test_main_admin_can_create_case_three_and_use_it_across_questions_and_doctor_portal(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($admin)->post(route('admin.cases.store'), [
+            'case_number' => 3,
+            'title' => 'PCOS Ovulation Induction Case',
+            'clinical_focus' => 'Individualized ovulation induction in PCOS.',
+            'status' => 'active',
+            'participant_instructions' => 'Review Case 3 carefully and answer all questions.',
+            'participant_disclaimer' => 'Synthetic educational case 3.',
+            'moderator_brief' => "Case 3 Moderator summary line 1.\n\nCase 3 Moderator summary line 2.",
+            'slides' => [
+                [
+                    'label' => 'Case 3 Overview',
+                    'heading' => 'Clinical Case 3',
+                    'focus_text' => 'Individualized ovulation induction in PCOS.',
+                    'paragraphs_text' => "29-year-old woman with oligomenorrhea.\nBMI 27 kg/m2.",
+                    'table_col_1' => 'Test',
+                    'table_col_2' => 'Value',
+                    'table_rows_text' => "AMH | 6.4 ng/mL\nLH | 11.5 IU/L",
+                    'points_text' => 'Ultrasound: Polycystic ovarian morphology.',
+                    'note_text' => 'No contraindications noted.',
+                ],
+            ],
+        ])->assertRedirect(route('admin.cases.index'));
+
+        $this->assertDatabaseHas('case_studies', [
+            'case_number' => 3,
+            'title' => 'PCOS Ovulation Induction Case',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.questions.create'))
+            ->assertOk()
+            ->assertSee('Case 3');
+
+        $this->actingAs($admin)->get(route('admin.doctors.index'))
+            ->assertOk()
+            ->assertSee('Case 3');
+
+        $this->actingAs($admin)->post(route('admin.questions.store'), [
+            'case_number' => 3,
+            'question_title' => 'First-line induction',
+            'question_text' => 'Which agent is first-line?',
+            'answer_type' => 'text',
+            'status' => 'active',
+            'sort_order' => 1,
+        ])->assertRedirect(route('admin.questions.index'));
+
+        $doctor = Doctor::create([
+            'name' => 'Dr. Case Three',
+            'degree' => 'MD',
+            'mobile_number' => '9876543219',
+            'email' => 'case3@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+            'is_active' => true,
+        ]);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.cases'))
+            ->assertOk()
+            ->assertSee('PCOS Ovulation Induction Case')
+            ->assertSee('Open Case 3');
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.case.show', 3))
+            ->assertOk()
+            ->assertSee('CASE 3: PCOS Ovulation Induction Case')
+            ->assertSee('6.4 ng/mL')
+            ->assertSee('Review Case 3 carefully and answer all questions.');
+
+        $case3Question = Question::where('case_number', 3)->firstOrFail();
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 3])
+            ->post(route('doctor.questions.store', $case3Question), ['answer' => 'Letrozole'])
+            ->assertRedirect(route('doctor.questions'));
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 3])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee('MODERATOR BRIEF')
+            ->assertSee('Case 3 Moderator summary line 1.');
     }
 }

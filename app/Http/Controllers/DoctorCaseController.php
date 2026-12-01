@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CaseStudy;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,18 +13,21 @@ class DoctorCaseController extends Controller
     public function index(Request $request): View
     {
         $doctor = $request->attributes->get('assessment_doctor');
+        $cases = CaseStudy::whereIn('status', ['active', 'coming_soon'])
+            ->orderBy('case_number')
+            ->get();
 
-        return view('doctor.cases.index', [
-            'doctor' => $doctor,
-            'projectTitle' => SiteSetting::valueFor('project_title', 'Doctor Assessment'),
-            'favicon' => SiteSetting::valueFor('favicon'),
-        ]);
+        return view('doctor.cases.index', compact('doctor', 'cases') + $this->branding());
     }
 
     public function show(Request $request, int $caseNumber): View|RedirectResponse
     {
-        if ($caseNumber !== 1) {
-            return to_route('doctor.cases')->with('message', 'Case 2 will be available soon.');
+        $caseStudy = CaseStudy::where('case_number', $caseNumber)
+            ->whereIn('status', ['active', 'coming_soon'])
+            ->firstOrFail();
+
+        if ($caseStudy->status !== 'active') {
+            return to_route('doctor.cases')->with('message', "Case {$caseNumber} will be available soon.");
         }
 
         $doctor = $request->attributes->get('assessment_doctor');
@@ -33,11 +37,19 @@ class DoctorCaseController extends Controller
 
         $request->session()->put('assessment_case_number', $caseNumber);
 
-        return view('doctor.cases.case1', [
-            'doctor' => $doctor,
-            'caseNumber' => $caseNumber,
+        $slides = $caseStudy->slides ?? [];
+        if (empty($slides)) {
+            return to_route('doctor.questions');
+        }
+
+        return view('doctor.cases.show', compact('doctor', 'caseStudy', 'slides', 'caseNumber') + $this->branding());
+    }
+
+    private function branding(): array
+    {
+        return [
             'projectTitle' => SiteSetting::valueFor('project_title', 'Doctor Assessment'),
             'favicon' => SiteSetting::valueFor('favicon'),
-        ]);
+        ];
     }
 }

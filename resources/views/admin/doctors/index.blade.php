@@ -14,12 +14,11 @@
             <form class="search" method="GET" action="{{ route('admin.doctors.index') }}">
                 <select name="case" id="doctorCaseFilter" aria-label="Filter by case" onchange="this.form.submit()">
                     <option value="">All Cases</option>
-                    <option value="1" @selected(($caseFilter ?? null) === 1)>Case 1</option>
-                    <option value="2" @selected(($caseFilter ?? null) === 2)>Case 2</option>
+                    @foreach($cases as $case)
+                        <option value="{{ $case->case_number }}" @selected(($caseFilter ?? null) === $case->case_number)>Case {{ $case->case_number }}</option>
+                    @endforeach
                 </select>
-                <input name="search" value="{{ $search }}" placeholder="Search doctor">
-                <button class="button" type="submit">Search</button>
-                @if($search !== '' || ($caseFilter ?? null))
+                @if($caseFilter ?? null)
                     <a class="button secondary" href="{{ route('admin.doctors.index') }}"><i class="fa-solid fa-rotate-left" style="margin-right:5px"></i>Reset</a>
                 @endif
             </form>
@@ -138,8 +137,8 @@ $(function () {
         order: [],
         language: {
             emptyTable: 'No doctors found.',
-            search: 'Filter:',
-            searchPlaceholder: 'Search table...'
+            search: 'Search:',
+            searchPlaceholder: 'Search doctors...'
         },
         columnDefs: [
             { responsivePriority: 1, targets: 0 },

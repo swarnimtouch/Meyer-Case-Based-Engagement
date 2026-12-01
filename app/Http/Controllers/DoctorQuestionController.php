@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CaseStudy;
 use App\Models\DoctorResponse;
 use App\Models\Question;
 use App\Models\SiteSetting;
@@ -17,7 +18,11 @@ class DoctorQuestionController extends Controller
         $doctor = $request->attributes->get('assessment_doctor');
         $caseNumber = (int) ($request->session()->get('assessment_case_number') ?: $doctor->selected_case ?: 0);
 
-        if (! in_array($caseNumber, [1, 2], true)) {
+        $caseStudy = $caseNumber > 0
+            ? CaseStudy::where('case_number', $caseNumber)->where('status', 'active')->first()
+            : null;
+
+        if (! $caseStudy) {
             return to_route('doctor.cases');
         }
 
@@ -42,7 +47,7 @@ class DoctorQuestionController extends Controller
             $request->session()->forget(['assessment_doctor_id', 'assessment_case_number']);
         }
 
-        return view('doctor.questions.show', compact('doctor', 'caseNumber', 'question', 'total', 'answered', 'isComplete') + $this->branding());
+        return view('doctor.questions.show', compact('doctor', 'caseStudy', 'caseNumber', 'question', 'total', 'answered', 'isComplete') + $this->branding());
     }
 
     public function store(Request $request, Question $question): RedirectResponse

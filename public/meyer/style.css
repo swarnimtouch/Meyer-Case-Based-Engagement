@@ -441,10 +441,73 @@ label.error {
    & Admin Login (admin-login.html)
    ================================ */
 .register-card.case-card {
-  max-width: 780px;
+  max-width: min(960px, 90vw);
   height: 100%;
-  max-height: min(670px, 95dvh);
-  padding: clamp(14px, 2.2dvh, 24px) clamp(20px, 4vw, 44px);
+  max-height: 92dvh;
+  padding: clamp(14px, 2.2dvh, 26px) clamp(20px, 3.8vw, 44px);
+}
+
+/* Theme-Matched Custom Scrollbar */
+.case-card .case-body,
+.case-slide,
+.moderator-brief-body,
+.case-select-body,
+.qa-modal-body,
+.admin-main {
+  --scrollbar-thumb: rgba(200, 30, 43, 0.58);
+  --scrollbar-track: #f4eef0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .case-card .case-body,
+  .case-slide,
+  .moderator-brief-body,
+  .case-select-body,
+  .qa-modal-body,
+  .admin-main {
+    scrollbar-width: auto;
+  }
+
+  .case-card .case-body::-webkit-scrollbar,
+  .case-slide::-webkit-scrollbar,
+  .moderator-brief-body::-webkit-scrollbar,
+  .case-select-body::-webkit-scrollbar,
+  .qa-modal-body::-webkit-scrollbar,
+  .admin-main::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  .case-card .case-body::-webkit-scrollbar-track,
+  .case-slide::-webkit-scrollbar-track,
+  .moderator-brief-body::-webkit-scrollbar-track,
+  .case-select-body::-webkit-scrollbar-track,
+  .qa-modal-body::-webkit-scrollbar-track,
+  .admin-main::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 99px;
+  }
+
+  .case-card .case-body::-webkit-scrollbar-thumb,
+  .case-slide::-webkit-scrollbar-thumb,
+  .moderator-brief-body::-webkit-scrollbar-thumb,
+  .case-select-body::-webkit-scrollbar-thumb,
+  .qa-modal-body::-webkit-scrollbar-thumb,
+  .admin-main::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 99px;
+  }
+
+  .case-card .case-body::-webkit-scrollbar-thumb:hover,
+  .case-slide::-webkit-scrollbar-thumb:hover,
+  .moderator-brief-body::-webkit-scrollbar-thumb:hover,
+  .case-select-body::-webkit-scrollbar-thumb:hover,
+  .qa-modal-body::-webkit-scrollbar-thumb:hover,
+  .admin-main::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-red);
+  }
 }
 
 .register-card.login-card {
@@ -1310,5 +1373,157 @@ table.dataTable tbody tr:hover {
     float: none !important;
     text-align: center !important;
     padding-top: 8px !important;
+  }
+}
+
+/* ==========================================
+   Computer & High-Resolution Display Scaling
+   ========================================== */
+@media (min-width: 1200px) and (min-height: 780px) {
+  body.auth-bg-page .register-card {
+    max-width: 520px;
+    padding: 24px 34px;
+  }
+
+  body.auth-bg-page .register-card.login-card {
+    max-width: 470px;
+  }
+
+  .header-title-group h1 {
+    font-size: 22px;
+  }
+
+  .header-title-group p {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .form-group label {
+    font-size: 13.5px;
+    margin-bottom: 5px;
+  }
+
+  .form-control {
+    height: 42px;
+    font-size: 14.5px;
+  }
+
+  .input-wrapper i.field-icon {
+    font-size: 14px;
+  }
+
+  .error-slot {
+    min-height: 16px;
+  }
+
+  label.error {
+    font-size: 12px;
+  }
+
+  .btn-submit {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .btn-prev {
+    height: 46px;
+    font-size: 14.5px;
+    padding: 0 20px;
+  }
+
+  .footer-note {
+    font-size: 12.5px;
+  }
+
+  .question-badge {
+    font-size: 12.5px;
+    padding: 4px 12px;
+  }
+
+  .question-step-hint {
+    font-size: 13px;
+  }
+
+  .question-box {
+    padding: 16px 18px;
+  }
+
+  .question-text {
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .success-modal {
+    max-width: 460px;
+    padding: 30px 28px;
+  }
+
+  .success-modal h3 {
+    font-size: 21px;
+    margin-bottom: 10px;
+  }
+
+  .success-modal p {
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  .btn-close-modal {
+    font-size: 14px;
+    padding: 11px 30px;
+  }
+}
+
+@media (min-width: 1600px) and (min-height: 900px) {
+  body.auth-bg-page .register-card {
+    max-width: 560px;
+    padding: 28px 38px;
+  }
+
+  body.auth-bg-page .register-card.login-card {
+    max-width: 510px;
+  }
+
+  .header-title-group h1 {
+    font-size: 24px;
+  }
+
+  .header-title-group p {
+    font-size: 15px;
+  }
+
+  .form-group label {
+    font-size: 14.5px;
+  }
+
+  .form-control {
+    height: 46px;
+    font-size: 15.5px;
+  }
+
+  .btn-submit,
+  .btn-prev {
+    height: 48px;
+    font-size: 15.5px;
+  }
+
+  .footer-note {
+    font-size: 13.5px;
+  }
+
+  .question-text {
+    font-size: 16.5px;
+  }
+
+  .success-modal {
+    max-width: 500px;
+  }
+
+  .success-modal h3 {
+    font-size: 23px;
+  }
+
+  .success-modal p {
+    font-size: 15.5px;
   }
 }

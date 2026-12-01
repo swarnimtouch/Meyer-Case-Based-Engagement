@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CaseStudy;
 use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,8 @@ class QuestionController extends Controller
 {
     public function index(Request $request): View
     {
-        $caseFilter = in_array((int) $request->query('case'), [1, 2], true) ? (int) $request->query('case') : null;
+        $cases = CaseStudy::orderBy('case_number')->get();
+        $caseFilter = $request->filled('case') && (int) $request->query('case') > 0 ? (int) $request->query('case') : null;
         $questions = Question::withCount('responses')
             ->when($caseFilter, fn ($query) => $query->where('case_number', $caseFilter))
             ->orderBy('case_number')
@@ -22,12 +24,15 @@ class QuestionController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('admin.questions.index', compact('questions', 'caseFilter'));
+        return view('admin.questions.index', compact('questions', 'caseFilter', 'cases'));
     }
 
     public function create(): View
     {
-        return view('admin.questions.form', ['question' => new Question]);
+        return view('admin.questions.form', [
+            'question' => new Question,
+            'cases' => CaseStudy::orderBy('case_number')->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -39,7 +44,10 @@ class QuestionController extends Controller
 
     public function edit(Question $question): View
     {
-        return view('admin.questions.form', compact('question'));
+        return view('admin.questions.form', [
+            'question' => $question,
+            'cases' => CaseStudy::orderBy('case_number')->get(),
+        ]);
     }
 
     public function update(Request $request, Question $question): RedirectResponse
@@ -68,7 +76,7 @@ class QuestionController extends Controller
     private function validatedData(Request $request): array
     {
         $data = $request->validate([
-            'case_number' => ['nullable', 'integer', Rule::in([1, 2])],
+            'case_number' => ['nullable', 'integer', 'min:1', 'max:999'],
             'question_title' => ['nullable', 'string', 'max:255'],
             'question_text' => ['required', 'string', 'max:2000'],
             'answer_type' => ['required', Rule::in(['text', 'textarea', 'radio', 'checkbox'])],

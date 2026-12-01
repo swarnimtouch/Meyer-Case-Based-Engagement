@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CaseStudy;
 use App\Models\Doctor;
 use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
@@ -22,8 +23,9 @@ class DoctorController extends Controller
 {
     public function index(Request $request): View
     {
+        $cases = CaseStudy::orderBy('case_number')->get();
         $search = trim((string) $request->query('search'));
-        $caseFilter = in_array((int) $request->query('case'), [1, 2], true) ? (int) $request->query('case') : null;
+        $caseFilter = $request->filled('case') && (int) $request->query('case') > 0 ? (int) $request->query('case') : null;
         $doctors = Doctor::query()
             ->with(['responses.question'])
             ->withCount('responses')
@@ -42,7 +44,7 @@ class DoctorController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.doctors.index', compact('doctors', 'search', 'caseFilter'));
+        return view('admin.doctors.index', compact('doctors', 'search', 'caseFilter', 'cases'));
     }
 
     public function toggle(Doctor $doctor): RedirectResponse

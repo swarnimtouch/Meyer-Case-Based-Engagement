@@ -4,7 +4,7 @@
 @push('styles')
 <style>
     .register-card.case-card.case-select-card {
-        max-width: 820px;
+        max-width: {{ $cases->count() >= 3 ? '980px' : '820px' }};
         height: auto;
         max-height: 95dvh;
         overflow: hidden;
@@ -17,11 +17,12 @@
         flex-direction: column;
         gap: clamp(10px, 1.8dvh, 16px);
         padding-top: clamp(12px, 2dvh, 18px);
-        overflow: hidden;
+        overflow-y: auto;
+        overflow-x: hidden;
     }
     .case-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: {{ $cases->count() >= 3 ? 'repeat(auto-fit, minmax(240px, 1fr))' : 'repeat(2, minmax(0, 1fr))' }};
         gap: clamp(10px, 1.8vw, 18px);
     }
     .case-choice-card {
@@ -143,6 +144,53 @@
         font-weight: 600;
         text-align: center;
     }
+    @media (min-width: 1200px) and (min-height: 780px) {
+        .register-card.case-card.case-select-card {
+            max-width: {{ $cases->count() >= 3 ? '1140px' : '980px' }};
+            height: auto;
+            padding: 28px 40px;
+        }
+        .case-select-card .logo-img {
+            height: 62px;
+        }
+        .case-num-pill,
+        .case-status-pill {
+            font-size: 12.5px;
+            padding: 4px 12px;
+        }
+        .case-choice-card {
+            padding: 24px 24px;
+            gap: 14px;
+        }
+        .case-choice-card h3 {
+            font-size: 18px;
+            line-height: 1.4;
+        }
+        .case-choice-card p {
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+        .case-card-link,
+        .case-coming-soon {
+            font-size: 14.5px;
+        }
+    }
+    @media (min-width: 1600px) and (min-height: 900px) {
+        .register-card.case-card.case-select-card {
+            max-width: {{ $cases->count() >= 3 ? '1240px' : '1060px' }};
+            padding: 32px 46px;
+        }
+        .case-choice-card h3 {
+            font-size: 19.5px;
+        }
+        .case-choice-card p {
+            font-size: 15.5px;
+        }
+        .case-card-link,
+        .case-coming-soon {
+            font-size: 15.5px;
+        }
+    }
     @media (max-width: 640px) {
         .register-card.case-card.case-select-card {
             height: auto;
@@ -188,41 +236,55 @@
                 <div class="case-select-notice">{{ session('message') }}</div>
             @endif
 
-            <div class="case-grid">
-                <article class="case-choice-card is-active">
-                    <div class="case-choice-top">
-                        <span class="case-num-pill">Case 1</span>
-                        <span class="case-status-pill">Available</span>
-                    </div>
-                    <h3>Diminished Ovarian Reserve with Documented Poor Ovarian Response</h3>
-                    <p>Assessment of diminished ovarian reserve and previous poor ovarian response, with individualization of subsequent IVF treatment.</p>
-                    <footer class="case-choice-footer">
-                        <a href="{{ route('doctor.case.show', 1) }}" class="case-card-link">
-                            <span>Open Case 1</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </footer>
-                </article>
+            @if($cases->isEmpty())
+                <div class="empty-state" style="padding:24px 0">
+                    <p>No clinical case studies are available right now.</p>
+                </div>
+            @else
+                <div class="case-grid">
+                    @foreach($cases as $case)
+                        @if($case->status === 'active')
+                            <article class="case-choice-card is-active">
+                                <div class="case-choice-top">
+                                    <span class="case-num-pill">Case {{ $case->case_number }}</span>
+                                    <span class="case-status-pill">Available</span>
+                                </div>
+                                <h3>{{ $case->title }}</h3>
+                                @if($case->clinical_focus)
+                                    <p>{{ $case->clinical_focus }}</p>
+                                @endif
+                                <footer class="case-choice-footer">
+                                    <a href="{{ route('doctor.case.show', $case->case_number) }}" class="case-card-link">
+                                        <span>Open Case {{ $case->case_number }}</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </footer>
+                            </article>
+                        @else
+                            <article class="case-choice-card is-disabled" aria-disabled="true">
+                                <div class="case-choice-top">
+                                    <span class="case-num-pill">Case {{ $case->case_number }}</span>
+                                    <span class="case-status-pill">Coming Soon</span>
+                                </div>
+                                <h3>{{ $case->title }}</h3>
+                                @if($case->clinical_focus)
+                                    <p>{{ $case->clinical_focus }}</p>
+                                @endif
+                                <footer class="case-choice-footer">
+                                    <span class="case-coming-soon">
+                                        <i class="fa-regular fa-clock"></i>
+                                        <span>Coming Soon</span>
+                                    </span>
+                                </footer>
+                            </article>
+                        @endif
+                    @endforeach
+                </div>
 
-                <article class="case-choice-card is-disabled" aria-disabled="true">
-                    <div class="case-choice-top">
-                        <span class="case-num-pill">Case 2</span>
-                        <span class="case-status-pill">Coming Soon</span>
-                    </div>
-                    <h3>Clinical Case Study 2</h3>
-                    <p>This clinical case study and assessment module will be available shortly.</p>
-                    <footer class="case-choice-footer">
-                        <span class="case-coming-soon">
-                            <i class="fa-regular fa-clock"></i>
-                            <span>Coming Soon</span>
-                        </span>
-                    </footer>
-                </article>
-            </div>
-
-            <div class="footer-note">
-                <i class="fa-solid fa-notes-medical"></i> Select <strong>Case 1</strong> to review the clinical brief and proceed to the assessment questions.
-            </div>
+                <div class="footer-note">
+                    <i class="fa-solid fa-notes-medical"></i> Select an available case to review the clinical brief and proceed to the assessment questions.
+                </div>
+            @endif
         </div>
     </main>
 </div>

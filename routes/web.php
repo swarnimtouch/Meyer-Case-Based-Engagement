@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\CaseController as AdminCaseController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DoctorController as AdminDoctorController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
@@ -34,6 +35,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/doctors/{doctor}', [AdminDoctorController::class, 'destroy'])->name('doctors.destroy');
         Route::get('/responses/export', [AdminDoctorController::class, 'export'])->name('responses.export');
         Route::middleware('admin.only')->group(function () {
+            Route::patch('/cases/{case}/toggle', [AdminCaseController::class, 'toggle'])->name('cases.toggle');
+            Route::resource('cases', AdminCaseController::class)->except('show');
             Route::patch('/questions/{question}/toggle', [AdminQuestionController::class, 'toggle'])->name('questions.toggle');
             Route::resource('questions', AdminQuestionController::class)->except('show');
             Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');

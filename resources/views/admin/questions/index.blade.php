@@ -9,10 +9,15 @@
                 <h2>Dynamic questions</h2>
                 <div class="hint">Only active questions are shown to doctors for their selected case.</div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <a class="button small {{ !($caseFilter ?? null) ? '' : 'secondary' }}" href="{{ route('admin.questions.index') }}">All Cases</a>
-                <a class="button small {{ ($caseFilter ?? null) === 1 ? '' : 'secondary' }}" href="{{ route('admin.questions.index', ['case' => 1]) }}">Case 1</a>
-                <a class="button small {{ ($caseFilter ?? null) === 2 ? '' : 'secondary' }}" href="{{ route('admin.questions.index', ['case' => 2]) }}">Case 2</a>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+                <form class="search" method="GET" action="{{ route('admin.questions.index') }}">
+                    <select name="case" id="questionCaseFilter" aria-label="Filter by case" onchange="this.form.submit()">
+                        <option value="">All Cases</option>
+                        @foreach($cases as $case)
+                            <option value="{{ $case->case_number }}" @selected(($caseFilter ?? null) === $case->case_number)>Case {{ $case->case_number }}</option>
+                        @endforeach
+                    </select>
+                </form>
                 <a class="button" href="{{ route('admin.questions.create') }}">+ Add Question</a>
             </div>
         </div>
