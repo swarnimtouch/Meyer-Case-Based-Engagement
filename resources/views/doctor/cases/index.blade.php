@@ -144,11 +144,13 @@
         font-weight: 600;
         text-align: center;
     }
-    @media (min-width: 1200px) and (min-height: 780px) {
+    @media (min-width: 769px) {
         .register-card.case-card.case-select-card {
-            max-width: {{ $cases->count() >= 3 ? '1140px' : '980px' }};
+            max-width: {{ $cases->count() >= 3 ? 'min(1160px, 92vw)' : 'min(1040px, 92vw)' }};
             height: auto;
-            padding: 28px 40px;
+            min-height: min(560px, 92dvh);
+            max-height: 94dvh;
+            padding: 24px 38px;
         }
         .case-select-card .logo-img {
             height: 62px;
@@ -159,8 +161,8 @@
             padding: 4px 12px;
         }
         .case-choice-card {
-            padding: 24px 24px;
-            gap: 14px;
+            padding: 22px 24px;
+            gap: 13px;
         }
         .case-choice-card h3 {
             font-size: 18px;

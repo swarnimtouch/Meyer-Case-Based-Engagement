@@ -186,14 +186,26 @@
         padding-top: clamp(6px, 0.9dvh, 8px);
         border-top: 1px solid #f0f2f5;
     }
-    .case-brief-card .btn-submit {
+    .case-brief-card .btn-action-row .btn-submit {
         flex: 1;
+    }
+    .case-brief-card .btn-submit {
         text-decoration: none;
     }
     .case-brief-card .btn-prev {
         text-decoration: none;
     }
     .case-brief-card .btn-prev[hidden] {
+        display: none !important;
+    }
+    #qaStageWrap {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+    #qaStageWrap[hidden] {
         display: none !important;
     }
 
@@ -269,57 +281,57 @@
         text-decoration: none;
     }
 
-    @media (min-width: 1200px) and (min-height: 780px) {
+    @media (min-width: 769px) {
         .register-card.case-card.case-brief-card {
-            max-width: min(1060px, 88vw);
-            height: min(810px, 91dvh);
-            max-height: 91dvh;
-            padding: 22px 40px;
+            max-width: min(1080px, 92vw);
+            height: min(820px, 94dvh);
+            max-height: 94dvh;
+            padding: 20px 38px;
         }
         .case-brief-card .logo-img {
             height: 52px;
         }
         .case-brief-card .header-title-group h1 {
-            font-size: 20px;
+            font-size: 19.5px;
         }
         .case-section-heading {
-            font-size: 17.5px;
+            font-size: 17px;
         }
         .case-section-heading i {
             font-size: 16px;
         }
         .clinical-focus-box {
-            padding: 12px 16px;
+            padding: 11px 16px;
         }
         .clinical-focus-box p {
             font-size: 14.5px;
-            line-height: 1.5;
+            line-height: 1.48;
         }
         .narrative-card {
-            padding: 13px 16px;
-            font-size: 14.8px;
-            line-height: 1.55;
+            padding: 12px 16px;
+            font-size: 14.5px;
+            line-height: 1.52;
         }
         .clinical-table {
             font-size: 14.5px;
         }
         .clinical-table thead th {
             font-size: 13px;
-            padding: 9px 16px;
+            padding: 8px 16px;
         }
         .clinical-table tbody td {
-            padding: 7.5px 16px;
-            line-height: 1.38;
+            padding: 6.5px 16px;
+            line-height: 1.36;
         }
         .clinical-note-pill {
-            padding: 11px 16px;
+            padding: 10px 16px;
             font-size: 14.2px;
-            line-height: 1.5;
+            line-height: 1.48;
         }
         .cycle-info-item {
-            padding: 13px 16px;
+            padding: 12px 16px;
             font-size: 14.5px;
-            line-height: 1.5;
+            line-height: 1.48;
         }
         .cycle-info-item i {
             font-size: 13px;
@@ -378,20 +390,19 @@
         }
     }
 
-    @media (max-height: 760px) and (min-width: 601px) {
+    @media (max-height: 760px) and (min-width: 769px) {
         .register-card.case-card.case-brief-card {
-            max-height: 97dvh;
-            padding: 10px 24px;
-        }
-        .case-brief-card .logo-img {
-            height: 36px;
+            max-width: min(1080px, 92vw);
+            height: min(820px, 95dvh);
+            max-height: 95dvh;
+            padding: 16px 34px;
         }
         .clinical-table tbody td {
-            padding: 4px 12px;
+            padding: 5.5px 14px;
         }
         .narrative-card {
-            padding: 7px 12px;
-            line-height: 1.4;
+            padding: 10px 14px;
+            line-height: 1.46;
         }
     }
 
@@ -445,14 +456,15 @@
 @php($totalSlides = count($slides))
 <div class="page-wrapper">
     <main class="register-card case-card case-brief-card">
-        <header class="form-header">
+        <header class="form-header" id="caseHeaderBox">
             @include('doctor.partials.top-logos')
             <div class="header-title-group">
-                <h1>CASE {{ $caseStudy->case_number }}: {{ $caseStudy->title }}</h1>
+                <h1 id="caseMainTitle">CASE {{ $caseStudy->case_number }}: {{ $caseStudy->title }}</h1>
+                <p id="caseMainSubtitle" hidden>Share your diagnostic &amp; nutritional approach</p>
             </div>
         </header>
 
-        <div class="case-brief-shell">
+        <div class="case-brief-shell" id="caseSlidesStage">
             <div class="case-body">
                 <div class="case-progress-wrap">
                     <div class="case-progress-meta">
@@ -556,6 +568,8 @@
                 @include('doctor.partials.bottom-logo')
             </div>
         </div>
+
+        @include('doctor.partials.assessment-runner', ['hiddenInitially' => true, 'isComplete' => false])
     </main>
 </div>
 
@@ -596,6 +610,11 @@
     const nextBtn = document.getElementById('caseNextBtn');
     const openInstructionsBtn = document.getElementById('caseOpenInstructionsBtn');
     const instructionsPopup = document.getElementById('instructionsPopup');
+    const startQuestionsBtn = document.getElementById('startQuestionsBtn');
+    const caseSlidesStage = document.getElementById('caseSlidesStage');
+    const qaStageWrap = document.getElementById('qaStageWrap');
+    const caseMainTitle = document.getElementById('caseMainTitle');
+    const caseMainSubtitle = document.getElementById('caseMainSubtitle');
     let currentIndex = 0;
 
     function renderSlide(index) {
@@ -622,7 +641,32 @@
     openInstructionsBtn.addEventListener('click', () => {
         instructionsPopup.classList.add('visible');
     });
+
+    if (startQuestionsBtn) {
+        startQuestionsBtn.addEventListener('click', event => {
+            event.preventDefault();
+            instructionsPopup.classList.remove('visible');
+            if (caseSlidesStage) {
+                caseSlidesStage.hidden = true;
+                caseSlidesStage.style.display = 'none';
+            }
+            if (caseMainTitle) {
+                caseMainTitle.innerHTML = 'Case {{ $caseStudy->case_number }} &mdash; Clinical Case Study';
+            }
+            if (caseMainSubtitle) {
+                caseMainSubtitle.hidden = false;
+            }
+            if (qaStageWrap) {
+                qaStageWrap.hidden = false;
+                qaStageWrap.style.display = 'flex';
+            }
+            const firstInput = qaStageWrap?.querySelector('input, textarea');
+            if (firstInput) firstInput.focus();
+        });
+    }
+
     renderSlide(0);
 })();
 </script>
+@include('doctor.partials.assessment-js')
 @endpush

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CaseStudy;
+use App\Models\Question;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +43,20 @@ class DoctorCaseController extends Controller
             return to_route('doctor.questions');
         }
 
-        return view('doctor.cases.show', compact('doctor', 'caseStudy', 'slides', 'caseNumber') + $this->branding());
+        $answeredIds = $doctor->responses()->pluck('question_id');
+        $question = Question::query()
+            ->where('case_number', $caseNumber)
+            ->where('status', 'active')
+            ->whereNotIn('id', $answeredIds)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->first();
+        $total = Question::where('case_number', $caseNumber)->where('status', 'active')->count();
+        $answered = $doctor->responses()
+            ->whereHas('question', fn ($query) => $query->where('case_number', $caseNumber)->where('status', 'active'))
+            ->count();
+
+        return view('doctor.cases.show', compact('doctor', 'caseStudy', 'slides', 'caseNumber', 'question', 'total', 'answered') + $this->branding());
     }
 
     private function branding(): array
