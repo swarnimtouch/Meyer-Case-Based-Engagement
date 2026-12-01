@@ -12,26 +12,37 @@ use Illuminate\View\View;
 
 class DoctorQuestionController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $doctor = $request->attributes->get('assessment_doctor');
+        $caseNumber = (int) ($request->session()->get('assessment_case_number') ?: $doctor->selected_case ?: 0);
+
+        if (! in_array($caseNumber, [1, 2], true)) {
+            return to_route('doctor.cases');
+        }
+
+        $request->session()->put('assessment_case_number', $caseNumber);
+
         $answeredIds = $doctor->responses()->pluck('question_id');
         $question = Question::query()
+            ->where('case_number', $caseNumber)
             ->where('status', 'active')
             ->whereNotIn('id', $answeredIds)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->first();
-        $total = Question::where('status', 'active')->count();
-        $answered = $doctor->responses()->whereHas('question', fn ($query) => $query->where('status', 'active'))->count();
+        $total = Question::where('case_number', $caseNumber)->where('status', 'active')->count();
+        $answered = $doctor->responses()
+            ->whereHas('question', fn ($query) => $query->where('case_number', $caseNumber)->where('status', 'active'))
+            ->count();
 
-        $isComplete = ! $question;
+        $isComplete = $total > 0 && ! $question;
 
         if ($isComplete) {
-            $request->session()->forget('assessment_doctor_id');
+            $request->session()->forget(['assessment_doctor_id', 'assessment_case_number']);
         }
 
-        return view('doctor.questions.show', compact('doctor', 'question', 'total', 'answered', 'isComplete') + $this->branding());
+        return view('doctor.questions.show', compact('doctor', 'caseNumber', 'question', 'total', 'answered', 'isComplete') + $this->branding());
     }
 
     public function store(Request $request, Question $question): RedirectResponse
@@ -39,6 +50,16 @@ class DoctorQuestionController extends Controller
         abort_unless($question->status === 'active', 404);
 
         $doctor = $request->attributes->get('assessment_doctor');
+        $caseNumber = (int) ($request->session()->get('assessment_case_number') ?: $doctor->selected_case ?: $question->case_number);
+
+        if ($question->case_number !== $caseNumber) {
+            return to_route('doctor.questions');
+        }
+
+        if ($doctor->selected_case !== $caseNumber) {
+            $doctor->update(['selected_case' => $caseNumber]);
+        }
+
         if ($doctor->responses()->where('question_id', $question->id)->exists()) {
             return to_route('doctor.questions')->with('message', 'You have already answered that question.');
         }
@@ -63,6 +84,7 @@ class DoctorQuestionController extends Controller
         DoctorResponse::create([
             'doctor_id' => $doctor->id,
             'question_id' => $question->id,
+            'case_number' => $question->case_number,
             'answer' => $answer,
             'is_correct' => $isCorrect,
             'answered_at' => now(),

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Question extends Model
 {
     protected $fillable = [
+        'case_number',
+        'question_title',
         'question_text',
         'answer_type',
         'options',
@@ -20,6 +22,7 @@ class Question extends Model
     protected function casts(): array
     {
         return [
+            'case_number' => 'integer',
             'options' => 'array',
             'correct_answer' => 'array',
             'sort_order' => 'integer',

@@ -30,7 +30,7 @@ class DoctorRegistrationTest extends TestCase
             'state' => 'Rajasthan',
         ]);
 
-        $response->assertRedirect(route('doctor.questions'))
+        $response->assertRedirect(route('doctor.cases'))
             ->assertSessionHas('assessment_doctor_id');
 
         $this->assertDatabaseHas(Doctor::class, [

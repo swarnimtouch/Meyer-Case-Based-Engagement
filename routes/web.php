@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DoctorController as AdminDoctorController;
 use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\DoctorCaseController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\DoctorQuestionController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,8 @@ Route::post('/doctors', [DoctorController::class, 'store'])->name('doctors.store
 
 Route::prefix('assessment')->name('doctor.')->group(function () {
     Route::middleware('doctor.auth')->group(function () {
+        Route::get('/cases', [DoctorCaseController::class, 'index'])->name('cases');
+        Route::get('/cases/{caseNumber}', [DoctorCaseController::class, 'show'])->whereNumber('caseNumber')->name('case.show');
         Route::get('/questions', [DoctorQuestionController::class, 'index'])->name('questions');
         Route::post('/questions/{question}', [DoctorQuestionController::class, 'store'])->name('questions.store');
     });

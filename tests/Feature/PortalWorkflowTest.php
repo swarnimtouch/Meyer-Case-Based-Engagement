@@ -23,6 +23,7 @@ class PortalWorkflowTest extends TestCase
             'password' => 'Doctor@123', 'is_active' => true,
         ]);
         $question = Question::create([
+            'question_title' => 'Clinical assessment and diagnosis',
             'question_text' => 'Which value is normal?', 'answer_type' => 'radio',
             'options' => ['Option A', 'Option B'], 'correct_answer' => ['Option B'],
             'correct_answer_description' => 'Option B is the expected value.',
@@ -37,19 +38,47 @@ class PortalWorkflowTest extends TestCase
             'status' => 'inactive', 'sort_order' => 3,
         ]);
 
-        $this->withSession(['assessment_doctor_id' => $doctor->id])->get(route('doctor.questions'))
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.cases'))
             ->assertOk()
+            ->assertSee('Case 1')
+            ->assertSee('Case 2')
+            ->assertSee('Diminished Ovarian Reserve with Documented Poor Ovarian Response')
+            ->assertSee('Coming Soon');
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.case.show', 2))
+            ->assertRedirect(route('doctor.cases'));
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.case.show', 1))
+            ->assertOk()
+            ->assertSee('CASE 1: Diminished Ovarian Reserve')
+            ->assertSee('Ovarian reserve assessment')
+            ->assertSee('0.65 ng/mL')
+            ->assertSee('Previous IVF cycle')
+            ->assertSee('Treatment outcomes')
+            ->assertSee('Other fertility evaluation')
+            ->assertSee('Participant instructions')
+            ->assertSee('Start Question');
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee('Clinical assessment and diagnosis')
             ->assertSee('Which value is normal?')
             ->assertSee('Submit Answer')
             ->assertDontSee('Hidden question');
 
-        $response = $this->withSession(['assessment_doctor_id' => $doctor->id])
+        $response = $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->post(route('doctor.questions.store', $question), ['answer' => 'Option B']);
 
         $response->assertRedirect(route('doctor.questions'));
-        $this->assertTrue(DoctorResponse::firstOrFail()->is_correct);
+        $storedResponse = DoctorResponse::firstOrFail();
+        $this->assertTrue($storedResponse->is_correct);
+        $this->assertSame(1, $storedResponse->case_number);
 
-        $this->withSession(['assessment_doctor_id' => $doctor->id])
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->get(route('doctor.questions'))
             ->assertOk()
             ->assertSee('What is your next observation?')
@@ -57,14 +86,16 @@ class PortalWorkflowTest extends TestCase
             ->assertDontSee('Option B is the expected value.');
 
         $secondQuestion = Question::where('question_text', 'What is your next observation?')->firstOrFail();
-        $this->withSession(['assessment_doctor_id' => $doctor->id])
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->post(route('doctor.questions.store', $secondQuestion), ['answer' => 'Second answer'])
             ->assertRedirect(route('doctor.questions'));
 
-        $this->withSession(['assessment_doctor_id' => $doctor->id])
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->get(route('doctor.questions'))
             ->assertOk()
-            ->assertSee('Assessment Complete')
+            ->assertSee('MODERATOR BRIEF')
+            ->assertSee('Complete Assessment')
+            ->assertSee('Thank You, Dr. Test')
             ->assertSee(route('doctors.create'), false);
     }
 
@@ -118,6 +149,7 @@ class PortalWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Specialty')
             ->assertSee('Phone Number')
+            ->assertSee('<th>Case</th>', false)
             ->assertSee('Registered At')
             ->assertSee('Showing 0 to 0 of 0 doctors')
             ->assertSee('sweetalert2@11')
@@ -255,12 +287,16 @@ class PortalWorkflowTest extends TestCase
         $sheet = $workbook->getActiveSheet();
         $headers = $sheet->rangeToArray('A1:'.$sheet->getHighestColumn().'1')[0];
 
+        $this->assertContains('Case', $headers);
         $this->assertContains('Export question one', $headers);
         $this->assertContains('Export question two', $headers);
         $this->assertSame('Registered At (IST)', end($headers));
         $this->assertNotContains('Correct Answer', $headers);
         $this->assertNotContains('Answered At (IST)', $headers);
         $this->assertSame(2, $sheet->getHighestRow());
+
+        $caseColumn = Coordinate::stringFromColumnIndex(array_search('Case', $headers, true) + 1);
+        $this->assertSame('Case 1', $sheet->getCell($caseColumn.'2')->getValue());
 
         $questionColumn = Coordinate::stringFromColumnIndex(array_search('Export question one', $headers, true) + 1);
         $this->assertSame('Answer below header', $sheet->getCell($questionColumn.'2')->getValue());
@@ -318,10 +354,64 @@ class PortalWorkflowTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $this->withSession(['assessment_doctor_id' => $doctor->id])
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
             ->get(route('doctor.questions'))
             ->assertOk()
             ->assertSee('type="checkbox"', false)
             ->assertSee('Submit Answer');
+    }
+
+    public function test_case_questions_are_filtered_by_case_number_and_shown_in_admin_table(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($admin)->post(route('admin.questions.store'), [
+            'case_number' => 2,
+            'question_title' => 'Case 2 Title',
+            'question_text' => 'Case 2 specific question',
+            'answer_type' => 'text',
+            'status' => 'active',
+            'sort_order' => 1,
+        ])->assertRedirect(route('admin.questions.index'));
+
+        $this->assertDatabaseHas('questions', [
+            'case_number' => 2,
+            'question_title' => 'Case 2 Title',
+            'question_text' => 'Case 2 specific question',
+        ]);
+
+        $doctor = Doctor::create([
+            'name' => 'Dr. Case One',
+            'degree' => 'MD',
+            'mobile_number' => '9876543215',
+            'email' => 'case1@example.com',
+            'city' => 'Mumbai',
+            'state' => 'Maharashtra',
+            'selected_case' => 1,
+            'is_active' => true,
+        ]);
+
+        $case1Question = Question::create([
+            'case_number' => 1,
+            'question_text' => 'Case 1 active question',
+            'answer_type' => 'text',
+            'status' => 'active',
+            'sort_order' => 1,
+        ]);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee('Case 1 active question')
+            ->assertDontSee('Case 2 specific question');
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->post(route('doctor.questions.store', $case1Question), ['answer' => 'My Case 1 answer'])
+            ->assertRedirect(route('doctor.questions'));
+
+        $this->actingAs($admin)->get(route('admin.doctors.index'))
+            ->assertOk()
+            ->assertSee('Dr. Case One')
+            ->assertSee('Case 1');
     }
 }

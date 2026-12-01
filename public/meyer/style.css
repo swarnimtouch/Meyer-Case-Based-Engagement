@@ -89,6 +89,40 @@ body {
   display: block;
 }
 
+/* Responsive Background & Larger Logo for Doctor Register & Admin Login */
+body.auth-bg-page {
+  background-color: #f7f4f5;
+  background-image: url("desktop_bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+  body.auth-bg-page {
+    background-image: url("mobile_bg.png");
+  }
+}
+
+body.auth-bg-page .logo-img {
+  height: clamp(86px, 13.5dvh, 120px);
+}
+
+/* Responsive Inside Background for Post-Registration Doctor Pages */
+body.doctor-inside-bg {
+  background-color: #f7f4f5;
+  background-image: url("inside_bg_desktop.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+  body.doctor-inside-bg {
+    background-image: url("inside_bg_mobile.png");
+  }
+}
+
 /* Pure CSS Brand Lockup Fallback */
 .brand-lockup {
   display: flex;
@@ -575,6 +609,85 @@ label.error {
     max-height: 97dvh;
     padding: 12px 14px;
     border-radius: 14px;
+  }
+}
+
+/* Compact Form Sizing for Short / Small Laptop Screens (No Scrolling) */
+@media (max-height: 760px) and (min-width: 769px) {
+  body.auth-bg-page .page-wrapper {
+    padding: 6px 16px;
+  }
+
+  body.auth-bg-page .register-card {
+    max-width: 435px;
+    max-height: 97dvh;
+    padding: 10px 22px;
+  }
+
+  body.auth-bg-page .form-header {
+    gap: 3px;
+    padding-bottom: 6px;
+  }
+
+  body.auth-bg-page .logo-img {
+    height: clamp(64px, 10.5dvh, 84px);
+  }
+
+  body.auth-bg-page .header-title-group h1 {
+    font-size: 16px;
+  }
+
+  body.auth-bg-page .header-title-group p {
+    font-size: 11px;
+    margin-top: 1px;
+  }
+
+  body.auth-bg-page #doctorRegisterForm {
+    padding-top: 6px;
+    gap: 4px;
+  }
+
+  body.auth-bg-page .form-list {
+    gap: 2px;
+  }
+
+  body.auth-bg-page .form-group label {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+
+  body.auth-bg-page .form-control,
+  body.auth-bg-page .select2-container .select2-selection--single {
+    height: 28px;
+    font-size: 12px;
+  }
+
+  body.auth-bg-page .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 25px;
+    font-size: 12px;
+  }
+
+  body.auth-bg-page .input-wrapper i.field-icon {
+    font-size: 11.5px;
+  }
+
+  body.auth-bg-page .error-slot {
+    min-height: 10px;
+    margin-top: 1px;
+  }
+
+  body.auth-bg-page .form-footer {
+    margin-top: 2px;
+    gap: 4px;
+  }
+
+  body.auth-bg-page .btn-submit {
+    height: 34px;
+    font-size: 12.5px;
+  }
+
+  body.auth-bg-page .footer-note {
+    font-size: 10px;
   }
 }
 
