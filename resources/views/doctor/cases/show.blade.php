@@ -1,12 +1,13 @@
 @extends('layouts.doctor')
-@section('title', 'Case 1: Clinical Case Study')
+@section('title', 'Case ' . $caseStudy->case_number . ': Clinical Case Study')
 
 @push('styles')
 <style>
     .register-card.case-card.case-brief-card {
-        max-width: 840px;
-        height: min(670px, 95dvh);
-        padding: clamp(10px, 1.8dvh, 20px) clamp(16px, 3.2vw, 34px);
+        max-width: min(1020px, 90vw);
+        height: min(780px, 92dvh);
+        max-height: 92dvh;
+        padding: clamp(10px, 1.8dvh, 22px) clamp(16px, 3.2vw, 38px);
         overflow: hidden;
     }
     .case-brief-card .form-header {
@@ -51,7 +52,9 @@
         gap: clamp(6px, 1.1dvh, 10px);
         flex: 1;
         min-height: 0;
-        overflow: hidden;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 6px;
     }
     .case-slide.is-active {
         display: flex;
@@ -266,6 +269,115 @@
         text-decoration: none;
     }
 
+    @media (min-width: 1200px) and (min-height: 780px) {
+        .register-card.case-card.case-brief-card {
+            max-width: min(1060px, 88vw);
+            height: min(810px, 91dvh);
+            max-height: 91dvh;
+            padding: 22px 40px;
+        }
+        .case-brief-card .logo-img {
+            height: 52px;
+        }
+        .case-brief-card .header-title-group h1 {
+            font-size: 20px;
+        }
+        .case-section-heading {
+            font-size: 17.5px;
+        }
+        .case-section-heading i {
+            font-size: 16px;
+        }
+        .clinical-focus-box {
+            padding: 12px 16px;
+        }
+        .clinical-focus-box p {
+            font-size: 14.5px;
+            line-height: 1.5;
+        }
+        .narrative-card {
+            padding: 13px 16px;
+            font-size: 14.8px;
+            line-height: 1.55;
+        }
+        .clinical-table {
+            font-size: 14.5px;
+        }
+        .clinical-table thead th {
+            font-size: 13px;
+            padding: 9px 16px;
+        }
+        .clinical-table tbody td {
+            padding: 7.5px 16px;
+            line-height: 1.38;
+        }
+        .clinical-note-pill {
+            padding: 11px 16px;
+            font-size: 14.2px;
+            line-height: 1.5;
+        }
+        .cycle-info-item {
+            padding: 13px 16px;
+            font-size: 14.5px;
+            line-height: 1.5;
+        }
+        .cycle-info-item i {
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .instructions-modal {
+            max-width: 640px;
+            padding: 28px 32px;
+        }
+        .instructions-modal-head h3 {
+            font-size: 21px;
+        }
+        .instructions-modal-body p {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .instructions-modal-disclaimer {
+            font-size: 13.5px !important;
+        }
+    }
+
+    @media (min-width: 1600px) and (min-height: 900px) {
+        .register-card.case-card.case-brief-card {
+            max-width: min(1160px, 86vw);
+            height: min(880px, 91dvh);
+            max-height: 91dvh;
+            padding: 26px 46px;
+        }
+        .case-brief-card .header-title-group h1 {
+            font-size: 22px;
+        }
+        .case-section-heading {
+            font-size: 19px;
+        }
+        .clinical-focus-box p,
+        .narrative-card,
+        .clinical-table,
+        .clinical-note-pill,
+        .cycle-info-item {
+            font-size: 15.5px;
+        }
+        .clinical-table thead th {
+            font-size: 14px;
+        }
+        .instructions-modal {
+            max-width: 680px;
+        }
+        .instructions-modal-head h3 {
+            font-size: 22.5px;
+        }
+        .instructions-modal-body p {
+            font-size: 16px;
+        }
+        .instructions-modal-disclaimer {
+            font-size: 14px !important;
+        }
+    }
+
     @media (max-height: 760px) and (min-width: 601px) {
         .register-card.case-card.case-brief-card {
             max-height: 97dvh;
@@ -330,12 +442,13 @@
 @endpush
 
 @section('content')
+@php($totalSlides = count($slides))
 <div class="page-wrapper">
     <main class="register-card case-card case-brief-card">
         <header class="form-header">
             <div class="logo-box"><img src="{{ asset('meyer/logo.png') }}" alt="Meyer Vitabiotics" class="logo-img"></div>
             <div class="header-title-group">
-                <h1>CASE 1: Diminished Ovarian Reserve with Documented Poor Ovarian Response</h1>
+                <h1>CASE {{ $caseStudy->case_number }}: {{ $caseStudy->title }}</h1>
             </div>
         </header>
 
@@ -343,154 +456,85 @@
             <div class="case-body">
                 <div class="case-progress-wrap">
                     <div class="case-progress-meta">
-                        <span class="question-badge" id="caseStepBadge">Case Review &bull; Part 1 of 5</span>
-                        <span class="question-step-hint" id="caseStepLabel">Clinical Case</span>
+                        <span class="question-badge" id="caseStepBadge">Case Review &bull; Part 1 of {{ $totalSlides }}</span>
+                        <span class="question-step-hint" id="caseStepLabel">{{ $slides[0]['label'] ?? '' }}</span>
                     </div>
                     <div class="progress-track">
-                        <div class="progress-fill" id="caseProgressFill" style="width:20%"></div>
+                        <div class="progress-fill" id="caseProgressFill" style="width:{{ $totalSlides ? (1 / $totalSlides) * 100 : 100 }}%"></div>
                     </div>
                 </div>
 
                 <div class="case-slides-viewport">
-                    {{-- Slide 1: Clinical focus & Clinical case --}}
-                    <section class="case-slide is-active" data-step="1" data-label="Clinical Case">
-                        <div class="clinical-focus-box">
-                            <p><strong>Clinical focus:</strong> Assessment of diminished ovarian reserve and previous poor ovarian response, with individualization of subsequent IVF treatment.</p>
-                        </div>
+                    @foreach($slides as $index => $slide)
+                        <section class="case-slide {{ $index === 0 ? 'is-active' : '' }}" data-step="{{ $index + 1 }}" data-label="{{ $slide['label'] ?? '' }}">
+                            @if(!empty($slide['focus_text']))
+                                <div class="clinical-focus-box">
+                                    <p><strong>Clinical focus:</strong> {{ $slide['focus_text'] }}</p>
+                                </div>
+                            @endif
 
-                        <h2 class="case-section-heading"><i class="fa-solid fa-user-injured"></i><span>Clinical case</span></h2>
+                            @if(!empty($slide['heading']))
+                                <h2 class="case-section-heading">
+                                    <i class="{{ $slide['icon'] ?? 'fa-solid fa-notes-medical' }}"></i>
+                                    <span>{{ $slide['heading'] }}</span>
+                                </h2>
+                            @endif
 
-                        <div class="narrative-stack">
-                            <div class="narrative-card">
-                                A 38-year-old woman presents for further fertility management following an unsuccessful IVF cycle. She has primary infertility of 3.5 years and wishes to pursue pregnancy using her own oocytes, if clinically reasonable.
-                            </div>
-                            <div class="narrative-card">
-                                Her menstrual cycles are regular, occurring every 27&ndash;29 days. She has no previous pregnancy.
-                            </div>
-                            <div class="narrative-card">
-                                There is no known history of endometriosis, ovarian or pelvic surgery, pelvic inflammatory disease, chemotherapy, radiotherapy or premature ovarian insufficiency. Her mother attained natural menopause at approximately 49 years of age. There is no known family history of early menopause or infertility.
-                            </div>
-                        </div>
-                    </section>
+                            @if(!empty($slide['intro_text']))
+                                <div class="clinical-note-pill">{{ $slide['intro_text'] }}</div>
+                            @endif
 
-                    {{-- Slide 2: Ovarian reserve assessment --}}
-                    <section class="case-slide" data-step="2" data-label="Ovarian Reserve Assessment">
-                        <h2 class="case-section-heading"><i class="fa-solid fa-flask-vial"></i><span>Ovarian reserve assessment</span></h2>
+                            @if(!empty($slide['paragraphs']))
+                                <div class="narrative-stack">
+                                    @foreach($slide['paragraphs'] as $paragraph)
+                                        <div class="narrative-card">{{ $paragraph }}</div>
+                                    @endforeach
+                                </div>
+                            @endif
 
-                        <div class="clinical-table-wrap">
-                            <table class="clinical-table">
-                                <thead>
-                                    <tr>
-                                        <th>Investigation</th>
-                                        <th>Result</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr><td>AMH (Roche Elecsys AMH Plus)</td><td class="val-cell">0.65 ng/mL</td></tr>
-                                    <tr><td>Day-3 FSH</td><td class="val-cell">12.2 IU/L</td></tr>
-                                    <tr><td>Day-3 LH</td><td class="val-cell">5.1 IU/L</td></tr>
-                                    <tr><td>Day-3 estradiol</td><td class="val-cell">44 pg/mL</td></tr>
-                                    <tr><td>TSH</td><td class="val-cell">2.1 mIU/L</td></tr>
-                                    <tr><td>Prolactin</td><td class="val-cell">14 ng/mL</td></tr>
-                                    <tr><td>Right ovarian AFC</td><td class="val-cell">2</td></tr>
-                                    <tr><td>Left ovarian AFC</td><td class="val-cell">2</td></tr>
-                                    <tr><td>Total AFC</td><td class="val-cell">4</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
+                            @if(!empty($slide['table_rows']))
+                                @php($headers = $slide['table_headers'] ?? ['Investigation', 'Result'])
+                                <div class="clinical-table-wrap">
+                                    <table class="clinical-table">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ $headers[0] ?? 'Investigation' }}</th>
+                                                <th>{{ $headers[1] ?? 'Result' }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($slide['table_rows'] as $row)
+                                                <tr>
+                                                    <td>{{ $row[0] ?? '' }}</td>
+                                                    <td class="val-cell">{{ $row[1] ?? '' }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @endif
 
-                        <div class="clinical-note-pill">
-                            Ultrasonography showed no dominant follicle, ovarian cyst, or endometrioma.
-                        </div>
-                    </section>
+                            @if(!empty($slide['points']))
+                                <div class="cycle-info-grid">
+                                    @foreach($slide['points'] as $point)
+                                        <div class="cycle-info-item">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            @if(str_contains($point, ':'))
+                                                @php([$prefix, $rest] = explode(':', $point, 2))
+                                                <span><strong>{{ $prefix }}:</strong>{{ $rest }}</span>
+                                            @else
+                                                <span>{{ $point }}</span>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
 
-                    {{-- Slide 3: Previous IVF cycle --}}
-                    <section class="case-slide" data-step="3" data-label="Previous IVF Cycle">
-                        <h2 class="case-section-heading"><i class="fa-solid fa-notes-medical"></i><span>Previous IVF cycle</span></h2>
-
-                        <div class="clinical-note-pill">
-                            One IVF cycle was performed approximately six months earlier, when the patient was 37 years old.
-                        </div>
-
-                        <div class="cycle-info-grid">
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span><strong>Protocol:</strong> GnRH antagonist.</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span><strong>Gonadotropin:</strong> Recombinant FSH, 300 IU/day for 10 days (total 3,000 IU).</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span>Cetrorelix 0.25 mg/day was initiated on stimulation day 6.</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span>On stimulation day 10, three leading follicles measured 18, 17 and 16 mm; a fourth measured approximately 12 mm.</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span>Recombinant hCG 250 micrograms was administered, followed by oocyte retrieval approximately 36 hours later.</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span>No missed trigger dose, premature ovulation or retrieval difficulty was documented.</span>
-                            </div>
-                        </div>
-                    </section>
-
-                    {{-- Slide 4: Treatment outcomes --}}
-                    <section class="case-slide" data-step="4" data-label="Treatment Outcomes">
-                        <h2 class="case-section-heading"><i class="fa-solid fa-microscope"></i><span>Treatment outcomes</span></h2>
-
-                        <div class="clinical-table-wrap">
-                            <table class="clinical-table">
-                                <thead>
-                                    <tr>
-                                        <th>Parameter</th>
-                                        <th>Result</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr><td>Oocytes retrieved</td><td class="val-cell">3</td></tr>
-                                    <tr><td>Mature oocytes (MII)</td><td class="val-cell">2</td></tr>
-                                    <tr><td>Immature oocytes (MI)</td><td class="val-cell">1</td></tr>
-                                    <tr><td>Normal fertilization after ICSI (2PN)</td><td class="val-cell">1</td></tr>
-                                    <tr><td>Day-3 embryos transferred</td><td class="val-cell">1</td></tr>
-                                    <tr><td>Frozen embryos</td><td class="val-cell">0</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div class="clinical-note-pill">
-                            The transferred embryo was an 8-cell, Grade 2 embryo with approximately 5&ndash;10% fragmentation and no multinucleation. The pregnancy test was negative.
-                        </div>
-                    </section>
-
-                    {{-- Slide 5: Other fertility evaluation --}}
-                    <section class="case-slide" data-step="5" data-label="Other Fertility Evaluation">
-                        <h2 class="case-section-heading"><i class="fa-solid fa-clipboard-check"></i><span>Other fertility evaluation</span></h2>
-
-                        <div class="cycle-info-grid">
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span><strong>Partner:</strong> 40 years old; semen analysis showed no major abnormality in the reported parameters.</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span><strong>HSG:</strong> Bilateral tubal patency, with no hydrosalpinx.</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span><strong>Previous pelvic ultrasonography:</strong> Normal uterine morphology, with no known fibroids or endometrial polyps.</span>
-                            </div>
-                            <div class="cycle-info-item">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span>No hysteroscopy or saline infusion sonography has been performed.</span>
-                            </div>
-                        </div>
-                    </section>
+                            @if(!empty($slide['note_text']))
+                                <div class="clinical-note-pill">{{ $slide['note_text'] }}</div>
+                            @endif
+                        </section>
+                    @endforeach
                 </div>
             </div>
 
@@ -500,11 +544,11 @@
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Previous</span>
                     </button>
-                    <button type="button" class="btn-submit" id="caseNextBtn">
+                    <button type="button" class="btn-submit" id="caseNextBtn" @if($totalSlides <= 1) style="display:none !important" @endif>
                         <span>Next</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
-                    <button type="button" class="btn-submit" id="caseOpenInstructionsBtn" style="display:none !important">
+                    <button type="button" class="btn-submit" id="caseOpenInstructionsBtn" @if($totalSlides > 1) style="display:none !important" @endif>
                         <span>Proceed to Instructions</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -521,8 +565,13 @@
             <h3 id="instructions-title">Participant instructions</h3>
         </div>
         <div class="instructions-modal-body">
-            <p>Review the complete case and answer all five questions. Support your recommendations with relevant clinical evidence and guidelines. Where more than one management approach is reasonable, explain the rationale for your preferred approach. Recommendations should be individualized to the patient's age, clinical profile and reproductive preferences.</p>
-            <p class="instructions-modal-disclaimer">This is a synthetic educational case. All patient details, investigations and treatment outcomes are illustrative and do not represent an actual patient or a published clinical trial participant.</p>
+            @php($instructionParagraphs = collect(preg_split('/\r\n|\r|\n/', (string) ($caseStudy->participant_instructions ?: 'Review the complete case and answer all questions.')))->map(fn ($line) => trim($line))->filter())
+            @foreach($instructionParagraphs as $para)
+                <p>{{ $para }}</p>
+            @endforeach
+            @if($caseStudy->participant_disclaimer)
+                <p class="instructions-modal-disclaimer">{{ $caseStudy->participant_disclaimer }}</p>
+            @endif
         </div>
         <div class="instructions-modal-actions">
             <a href="{{ route('doctor.questions') }}" class="btn-submit" id="startQuestionsBtn">
@@ -555,8 +604,8 @@
 
         const stepNumber = currentIndex + 1;
         badge.innerHTML = `Case Review &bull; Part ${stepNumber} of ${totalSlides}`;
-        stepLabel.textContent = activeSlide.dataset.label || '';
-        progressFill.style.width = `${(stepNumber / totalSlides) * 100}%`;
+        stepLabel.textContent = activeSlide?.dataset.label || '';
+        progressFill.style.width = `${totalSlides ? (stepNumber / totalSlides) * 100 : 100}%`;
 
         const isFirst = currentIndex === 0;
         const isLast = currentIndex === totalSlides - 1;
