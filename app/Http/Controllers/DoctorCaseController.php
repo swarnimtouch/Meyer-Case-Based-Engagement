@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CaseStudy;
+use App\Models\DoctorResponse;
 use App\Models\Question;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
@@ -43,18 +44,27 @@ class DoctorCaseController extends Controller
             return to_route('doctor.questions');
         }
 
-        $answeredIds = $doctor->responses()->pluck('question_id');
-        $question = Question::query()
+        $questions = Question::query()
             ->where('case_number', $caseNumber)
             ->where('status', 'active')
-            ->whereNotIn('id', $answeredIds)
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->first();
-        $total = Question::where('case_number', $caseNumber)->where('status', 'active')->count();
-        $answered = $doctor->responses()
-            ->whereHas('question', fn ($query) => $query->where('case_number', $caseNumber)->where('status', 'active'))
-            ->count();
+            ->get();
+        $responses = $doctor->responses()
+            ->whereIn('question_id', $questions->pluck('id'))
+            ->get()
+            ->keyBy('question_id');
+        $currentQuestionIndex = $questions->search(fn (Question $item): bool => ! $responses->has($item->id));
+        $question = $currentQuestionIndex === false ? null : $questions->get($currentQuestionIndex);
+        $total = $questions->count();
+        $answered = $responses->count();
+        $questionNumber = $question ? $currentQuestionIndex + 1 : $total;
+        $questionHistory = $question
+            ? $questions->take($questionNumber)
+                ->map(fn (Question $item): array => $this->questionPayload($item, $responses->get($item->id)))
+                ->values()
+                ->all()
+            : [];
         $isCaseComplete = $total > 0 && $answered >= $total;
 
         $otherCaseStudy = CaseStudy::where('status', 'active')
@@ -63,7 +73,7 @@ class DoctorCaseController extends Controller
             ->orderBy('case_number')
             ->first();
 
-        return view('doctor.cases.show', compact('doctor', 'caseStudy', 'slides', 'caseNumber', 'question', 'total', 'answered', 'isCaseComplete', 'otherCaseStudy') + $this->branding());
+        return view('doctor.cases.show', compact('doctor', 'caseStudy', 'slides', 'caseNumber', 'question', 'total', 'answered', 'questionNumber', 'questionHistory', 'isCaseComplete', 'otherCaseStudy') + $this->branding());
     }
 
     public function retake(Request $request, int $caseNumber): RedirectResponse
@@ -96,6 +106,19 @@ class DoctorCaseController extends Controller
         return [
             'projectTitle' => SiteSetting::valueFor('project_title', 'Doctor Assessment'),
             'favicon' => SiteSetting::valueFor('favicon'),
+        ];
+    }
+
+    private function questionPayload(Question $question, ?DoctorResponse $response = null): array
+    {
+        return [
+            'id' => $question->id,
+            'question_title' => $question->question_title,
+            'question_text' => $question->question_text,
+            'answer_type' => $question->answer_type,
+            'options' => $question->options ?? [],
+            'answer' => $response?->answer ?? [],
+            'submit_url' => route('doctor.questions.store', $question),
         ];
     }
 }

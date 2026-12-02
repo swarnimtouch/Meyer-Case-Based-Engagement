@@ -3,7 +3,10 @@
 
 <div id="qaStageWrap" class="{{ !empty($hiddenInitially) ? 'is-hidden-stage' : '' }}" @if(!empty($hiddenInitially)) hidden style="display:none" @endif>
     @if($question)
-        @php($number = $answered + 1)
+        @php($number = $questionNumber ?? ($answered + 1))
+        @php($initialAnswer = $questionHistory[$number - 1]['answer'] ?? [])
+        @php($selectedAnswers = old('answer', $initialAnswer))
+        @php($selectedAnswers = is_array($selectedAnswers) ? $selectedAnswers : [$selectedAnswers])
         <form id="caseStudyForm" method="POST" action="{{ route('doctor.questions.store', $question) }}" novalidate>
             @csrf
             <div class="case-body">
@@ -24,13 +27,13 @@
                     <label>Your Clinical Response <span class="req">*</span></label>
                     <div id="qaAnswerContainer">
                         @if($question->answer_type === 'text')
-                            <input class="form-control case-answer-control" name="answer" value="{{ old('answer') }}" placeholder="Type your response here..." autofocus>
+                            <input class="form-control case-answer-control" name="answer" value="{{ old('answer', $initialAnswer[0] ?? '') }}" placeholder="Type your response here..." autofocus>
                         @elseif($question->answer_type === 'textarea')
-                            <textarea class="form-control case-textarea" name="answer" placeholder="Write your clinical observation, diagnosis, or management plan here..." autofocus>{{ old('answer') }}</textarea>
+                            <textarea class="form-control case-textarea" name="answer" placeholder="Write your clinical observation, diagnosis, or management plan here..." autofocus>{{ old('answer', $initialAnswer[0] ?? '') }}</textarea>
                         @elseif($question->answer_type === 'radio')
-                            <div class="answer-options">@foreach($question->options as $option)<label class="answer-option"><input type="radio" name="answer" value="{{ $option }}" @checked(old('answer') === $option)><span>{{ $option }}</span></label>@endforeach</div>
+                            <div class="answer-options">@foreach($question->options as $option)<label class="answer-option"><input type="radio" name="answer" value="{{ $option }}" @checked(($selectedAnswers[0] ?? null) === $option)><span>{{ $option }}</span></label>@endforeach</div>
                         @else
-                            <div class="answer-options">@foreach($question->options as $option)<label class="answer-option"><input type="checkbox" name="answer[]" value="{{ $option }}" @checked(in_array($option, old('answer', [])))><span>{{ $option }}</span></label>@endforeach</div>
+                            <div class="answer-options">@foreach($question->options as $option)<label class="answer-option"><input type="checkbox" name="answer[]" value="{{ $option }}" @checked(in_array($option, $selectedAnswers, true))><span>{{ $option }}</span></label>@endforeach</div>
                         @endif
                     </div>
                     <div class="assessment-error" id="qaErrorSlot">@error('answer'){{ $message }}@enderror @error('answer.*'){{ $message }}@enderror</div>
@@ -41,6 +44,10 @@
                     <a href="{{ route('doctor.case.show', $caseStudy->case_number ?? $caseNumber ?? 1) }}" class="btn-prev btn-case-view" id="qaBackToCasesBtn">
                         <span>View Case {{ $caseStudy->case_number ?? $caseNumber ?? 1 }}</span>
                     </a>
+                    <button type="button" class="btn-prev" id="qaPreviousBtn" @if($number <= 1) hidden style="display:none" @endif>
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Previous</span>
+                    </button>
                     <button type="submit" class="btn-submit" id="qaSubmitBtn"><span id="qaSubmitLabel">{{ $number < $total ? 'Next' : 'Submit Answer' }}</span><i class="fa-solid fa-arrow-right"></i></button>
                 </div>
                 <div class="footer-note"><i class="fa-solid fa-shield-heart"></i> Responses are reviewed by the Meyer Vitabiotics Medical Board.</div>

@@ -29,25 +29,34 @@ class DoctorQuestionController extends Controller
 
         $request->session()->put('assessment_case_number', $caseNumber);
 
-        $answeredIds = $doctor->responses()->pluck('question_id');
-        $question = Question::query()
+        $questions = Question::query()
             ->where('case_number', $caseNumber)
             ->where('status', 'active')
-            ->whereNotIn('id', $answeredIds)
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->first();
-        $total = Question::where('case_number', $caseNumber)->where('status', 'active')->count();
-        $answered = $doctor->responses()
-            ->whereHas('question', fn ($query) => $query->where('case_number', $caseNumber)->where('status', 'active'))
-            ->count();
+            ->get();
+        $responses = $doctor->responses()
+            ->whereIn('question_id', $questions->pluck('id'))
+            ->get()
+            ->keyBy('question_id');
+        $currentQuestionIndex = $questions->search(fn (Question $item): bool => ! $responses->has($item->id));
+        $question = $currentQuestionIndex === false ? null : $questions->get($currentQuestionIndex);
+        $total = $questions->count();
+        $answered = $responses->count();
+        $questionNumber = $question ? $currentQuestionIndex + 1 : $total;
+        $questionHistory = $question
+            ? $questions->take($questionNumber)
+                ->map(fn (Question $item): array => $this->questionPayload($item, $responses->get($item->id)))
+                ->values()
+                ->all()
+            : [];
 
         $isComplete = $total > 0 && ! $question;
 
         $otherCaseStudy = $this->otherActiveCase($caseNumber);
         $nextCaseStudy = $isComplete ? $this->nextIncompleteCase($doctor, $caseNumber) : $otherCaseStudy;
 
-        return view('doctor.questions.show', compact('doctor', 'caseStudy', 'caseNumber', 'question', 'total', 'answered', 'isComplete', 'otherCaseStudy', 'nextCaseStudy') + $this->branding());
+        return view('doctor.questions.show', compact('doctor', 'caseStudy', 'caseNumber', 'question', 'total', 'answered', 'questionNumber', 'questionHistory', 'isComplete', 'otherCaseStudy', 'nextCaseStudy') + $this->branding());
     }
 
     public function store(Request $request, Question $question): RedirectResponse|JsonResponse
@@ -67,14 +76,6 @@ class DoctorQuestionController extends Controller
             $doctor->update(['selected_case' => $caseNumber]);
         }
 
-        if ($doctor->responses()->where('question_id', $question->id)->exists()) {
-            if ($request->expectsJson()) {
-                return $this->jsonProgressResponse($request, $doctor, $caseNumber);
-            }
-
-            return to_route('doctor.questions')->with('message', 'You have already answered that question.');
-        }
-
         $rules = match ($question->answer_type) {
             'radio' => ['required', Rule::in($question->options ?? [])],
             'checkbox' => ['required', 'array', 'min:1'],
@@ -92,14 +93,18 @@ class DoctorQuestionController extends Controller
         $answer = is_array($validated['answer']) ? array_values($validated['answer']) : [$validated['answer']];
         $isCorrect = $this->checkAnswer($answer, $question->correct_answer);
 
-        DoctorResponse::create([
-            'doctor_id' => $doctor->id,
-            'question_id' => $question->id,
-            'case_number' => $question->case_number,
-            'answer' => $answer,
-            'is_correct' => $isCorrect,
-            'answered_at' => now(),
-        ]);
+        DoctorResponse::updateOrCreate(
+            [
+                'doctor_id' => $doctor->id,
+                'question_id' => $question->id,
+            ],
+            [
+                'case_number' => $question->case_number,
+                'answer' => $answer,
+                'is_correct' => $isCorrect,
+                'answered_at' => now(),
+            ]
+        );
 
         if ($request->expectsJson()) {
             return $this->jsonProgressResponse($request, $doctor, $caseNumber);
@@ -134,15 +139,21 @@ class DoctorQuestionController extends Controller
                 'number' => $nextCaseStudy->case_number,
                 'url' => route('doctor.case.show', $nextCaseStudy->case_number),
             ] : null,
-            'next_question' => $nextQuestion ? [
-                'id' => $nextQuestion->id,
-                'question_title' => $nextQuestion->question_title,
-                'question_text' => $nextQuestion->question_text,
-                'answer_type' => $nextQuestion->answer_type,
-                'options' => $nextQuestion->options ?? [],
-                'submit_url' => route('doctor.questions.store', $nextQuestion),
-            ] : null,
+            'next_question' => $nextQuestion ? $this->questionPayload($nextQuestion) : null,
         ]);
+    }
+
+    private function questionPayload(Question $question, ?DoctorResponse $response = null): array
+    {
+        return [
+            'id' => $question->id,
+            'question_title' => $question->question_title,
+            'question_text' => $question->question_text,
+            'answer_type' => $question->answer_type,
+            'options' => $question->options ?? [],
+            'answer' => $response?->answer ?? [],
+            'submit_url' => route('doctor.questions.store', $question),
+        ];
     }
 
     private function otherActiveCase(int $caseNumber): ?CaseStudy

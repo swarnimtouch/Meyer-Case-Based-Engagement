@@ -5,8 +5,12 @@
     const moderatorStage = document.getElementById('moderatorBriefStage');
     const thankYouBanner = document.getElementById('thankYouBanner');
     const openThankYouBtn = document.getElementById('openThankYouBtn');
+    const previousBtn = document.getElementById('qaPreviousBtn');
     const hasModeratorBrief = Boolean(moderatorStage);
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const questionHistory = @json(array_values($questionHistory ?? []));
+    const totalQuestions = Number(@json($total ?? 0));
+    let historyIndex = Math.max(0, questionHistory.length - 1);
 
     function configureCompletion(nextCase) {
         const message = document.getElementById('complete-message');
@@ -32,8 +36,19 @@
             .replace(/"/g, '&quot;');
     }
 
-    function renderNextQuestion(q, answered, total) {
-        const number = answered + 1;
+    function readCurrentAnswer() {
+        if (!form) return [];
+
+        const data = new FormData(form);
+        const checkboxValues = data.getAll('answer[]').map(value => String(value));
+        if (checkboxValues.length) return checkboxValues;
+
+        const value = data.get('answer');
+        return value === null ? [] : [String(value)];
+    }
+
+    function renderQuestion(q, index, total) {
+        const number = index + 1;
         const badge = document.getElementById('qaQuestionBadge');
         const stepHint = document.getElementById('qaStepHint');
         const fill = document.getElementById('qaProgressFill');
@@ -41,6 +56,7 @@
         const textEl = document.getElementById('qaQuestionText');
         const container = document.getElementById('qaAnswerContainer');
         const errorSlot = document.getElementById('qaErrorSlot');
+        const savedAnswer = Array.isArray(q.answer) ? q.answer.map(value => String(value)) : [];
 
         if (badge) badge.textContent = `Question ${number} of ${total}`;
         if (stepHint) stepHint.textContent = `Step ${number}/${total}`;
@@ -61,22 +77,27 @@
 
         const submitLabel = document.getElementById('qaSubmitLabel') || document.querySelector('#qaSubmitBtn span');
         if (submitLabel) submitLabel.textContent = number < total ? 'Next' : 'Submit Answer';
+        if (previousBtn) {
+            const showPrevious = index > 0;
+            previousBtn.hidden = !showPrevious;
+            previousBtn.style.display = showPrevious ? 'inline-flex' : 'none';
+        }
 
         form.action = q.submit_url;
 
         if (container) {
             if (q.answer_type === 'text') {
-                container.innerHTML = '<input class="form-control case-answer-control" name="answer" placeholder="Type your response here..." autofocus>';
+                container.innerHTML = `<input class="form-control case-answer-control" name="answer" value="${esc(savedAnswer[0] || '')}" placeholder="Type your response here..." autofocus>`;
             } else if (q.answer_type === 'textarea') {
-                container.innerHTML = '<textarea class="form-control case-textarea" name="answer" placeholder="Write your clinical observation, diagnosis, or management plan here..." autofocus></textarea>';
+                container.innerHTML = `<textarea class="form-control case-textarea" name="answer" placeholder="Write your clinical observation, diagnosis, or management plan here..." autofocus>${esc(savedAnswer[0] || '')}</textarea>`;
             } else if (q.answer_type === 'radio') {
                 const items = (q.options || []).map(opt =>
-                    `<label class="answer-option"><input type="radio" name="answer" value="${esc(opt)}"><span>${esc(opt)}</span></label>`
+                    `<label class="answer-option"><input type="radio" name="answer" value="${esc(opt)}" ${savedAnswer.includes(String(opt)) ? 'checked' : ''}><span>${esc(opt)}</span></label>`
                 ).join('');
                 container.innerHTML = `<div class="answer-options">${items}</div>`;
             } else {
                 const items = (q.options || []).map(opt =>
-                    `<label class="answer-option"><input type="checkbox" name="answer[]" value="${esc(opt)}"><span>${esc(opt)}</span></label>`
+                    `<label class="answer-option"><input type="checkbox" name="answer[]" value="${esc(opt)}" ${savedAnswer.includes(String(opt)) ? 'checked' : ''}><span>${esc(opt)}</span></label>`
                 ).join('');
                 container.innerHTML = `<div class="answer-options">${items}</div>`;
             }
@@ -85,6 +106,16 @@
             const firstInput = container.querySelector('input, textarea');
             if (firstInput) firstInput.focus({ preventScroll: true });
         }
+    }
+
+    if (previousBtn) {
+        previousBtn.addEventListener('click', () => {
+            if (historyIndex <= 0) return;
+
+            questionHistory[historyIndex].answer = readCurrentAnswer();
+            historyIndex -= 1;
+            renderQuestion(questionHistory[historyIndex], historyIndex, totalQuestions);
+        });
     }
 
     if (form) {
@@ -124,6 +155,14 @@
                     return;
                 }
 
+                questionHistory[historyIndex].answer = readCurrentAnswer();
+
+                if (historyIndex < questionHistory.length - 1) {
+                    historyIndex += 1;
+                    renderQuestion(questionHistory[historyIndex], historyIndex, data.total || totalQuestions);
+                    return;
+                }
+
                 if (data.is_complete) {
                     configureCompletion(data.next_case || null);
                     if (qaStageWrap) {
@@ -142,7 +181,10 @@
                 }
 
                 if (data.next_question) {
-                    renderNextQuestion(data.next_question, data.answered || 0, data.total || 1);
+                    data.next_question.answer = data.next_question.answer || [];
+                    questionHistory.push(data.next_question);
+                    historyIndex = questionHistory.length - 1;
+                    renderQuestion(data.next_question, historyIndex, data.total || totalQuestions);
                 }
             } catch (err) {
                 form.submit();

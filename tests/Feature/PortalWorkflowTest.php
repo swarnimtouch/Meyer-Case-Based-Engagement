@@ -111,6 +111,8 @@ class PortalWorkflowTest extends TestCase
             ->assertDontSee('fa-arrow-right-arrow-left')
             ->assertSee('MCQ 1')
             ->assertSee('POSEIDON classification')
+            ->assertSee('id="qaPreviousBtn"', false)
+            ->assertSee('hidden style="display:none"', false)
             ->assertSee('<span id="qaSubmitLabel">Next</span>', false)
             ->assertSee('View Case Study 2')
             ->assertDontSee('<span id="qaSubmitLabel">Submit Answer</span>', false)
@@ -149,6 +151,8 @@ class PortalWorkflowTest extends TestCase
             ->assertDontSee('Open-ended clinical question for Case 1')
             ->assertSee('how would you assess her reproductive potential')
             ->assertSee('<span id="qaSubmitLabel">Submit Answer</span>', false)
+            ->assertSee('id="qaPreviousBtn"', false)
+            ->assertDontSee('id="qaPreviousBtn" hidden', false)
             ->assertDontSee('Your answer')
             ->assertDontSee('class="feedback-status"', false)
             ->assertSee('id="qaBackToCasesBtn"', false)
@@ -531,6 +535,56 @@ class PortalWorkflowTest extends TestCase
             ->delete(route('admin.doctors.destroy', $doctor))
             ->assertRedirect();
         $this->assertDatabaseMissing('doctors', ['id' => $doctor->id]);
+    }
+
+    public function test_previous_question_answer_can_be_reopened_and_updated_before_final_submit(): void
+    {
+        $doctor = Doctor::create([
+            'name' => 'Dr. Edit Previous',
+            'degree' => 'MD',
+            'mobile_number' => '9876543277',
+            'email' => 'edit-previous@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+            'selected_case' => 1,
+            'is_active' => true,
+        ]);
+
+        $questions = Question::where('case_number', 1)
+            ->where('status', 'active')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $firstQuestion = $questions->firstOrFail();
+        $firstAnswer = $firstQuestion->options[0];
+        $editedAnswer = $firstQuestion->options[1];
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->postJson(route('doctor.questions.store', $firstQuestion), ['answer' => $firstAnswer])
+            ->assertOk()
+            ->assertJsonPath('next_question.id', $questions[1]->id);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee('id="qaPreviousBtn"', false)
+            ->assertDontSee('id="qaPreviousBtn" hidden', false)
+            ->assertSee('previousBtn.addEventListener', false)
+            ->assertSee($firstAnswer);
+
+        $questionPage = $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->get(route('doctor.questions'));
+        $questionHtml = $questionPage->getContent();
+        $this->assertLessThan(strpos($questionHtml, 'id="qaPreviousBtn"'), strpos($questionHtml, 'id="qaBackToCasesBtn"'));
+        $this->assertLessThan(strpos($questionHtml, 'id="qaSubmitBtn"'), strpos($questionHtml, 'id="qaPreviousBtn"'));
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->postJson(route('doctor.questions.store', $firstQuestion), ['answer' => $editedAnswer])
+            ->assertOk()
+            ->assertJsonPath('next_question.id', $questions[1]->id);
+
+        $this->assertSame(1, DoctorResponse::where('doctor_id', $doctor->id)->where('question_id', $firstQuestion->id)->count());
+        $this->assertSame([$editedAnswer], DoctorResponse::where('doctor_id', $doctor->id)->where('question_id', $firstQuestion->id)->firstOrFail()->answer);
     }
 
     public function test_checkbox_question_keeps_submit_button_visible(): void

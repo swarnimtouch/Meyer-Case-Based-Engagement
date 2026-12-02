@@ -782,6 +782,27 @@ label.error {
   width: 100%;
 }
 
+#qaPreviousBtn {
+  min-width: 112px;
+}
+
+@media (max-width: 600px) {
+  #caseStudyForm .btn-action-row {
+    flex-wrap: wrap;
+  }
+
+  #caseStudyForm .btn-action-row #qaPreviousBtn,
+  #caseStudyForm .btn-action-row #qaBackToCasesBtn {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
+  }
+
+  #caseStudyForm .btn-action-row #qaSubmitBtn {
+    order: 3;
+    flex: 1 0 100%;
+  }
+}
+
 .btn-prev {
   height: clamp(36px, 5dvh, 44px);
   padding: 0 16px;
