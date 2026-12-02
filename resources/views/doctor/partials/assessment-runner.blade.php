@@ -39,7 +39,7 @@
             <div class="form-footer">
                 <button type="submit" class="btn-submit" id="qaSubmitBtn"><span id="qaSubmitLabel">{{ $number < $total ? 'Next' : 'Submit Answer' }}</span><i class="fa-solid fa-arrow-right"></i></button>
                 @if(!empty($otherCaseStudy))
-                    <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}">
+                    <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
                         <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
                         <i class="fa-solid fa-arrow-right-arrow-left"></i>
                     </a>

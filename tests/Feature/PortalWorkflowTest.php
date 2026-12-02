@@ -52,6 +52,13 @@ class PortalWorkflowTest extends TestCase
             ->assertDontSee('fa-folder-open')
             ->assertSee('class="case-section-woman-icon"', false)
             ->assertDontSee('fa-solid fa-user-injured')
+            ->assertSee('sweetalert2@11')
+            ->assertSee('Swal.fire', false)
+            ->assertSee('Your submitted responses are already saved.')
+            ->assertSee("confirmButtonText: 'Switch Case'", false)
+            ->assertSee("cancelButtonText: 'Stay Here'", false)
+            ->assertSee('data-case-number="2"', false)
+            ->assertSee('data-case-label="Case Study 2"', false)
             ->assertSee('View Case Study 2')
             ->assertSee('CASE 1: Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
             ->assertSee('Patient profile')
@@ -170,6 +177,7 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('CASE 2: Unexpected Poor Ovarian Response Despite Apparently Adequate Ovarian Reserve')
             ->assertSee('class="case-section-woman-icon"', false)
             ->assertDontSee('fa-solid fa-user-injured')
+            ->assertSee('data-case-label="Case Study 1"', false)
             ->assertSee('View Case Study 1')
             ->assertSee('Before IVF 1')
             ->assertSee('Before IVF 2')
@@ -182,6 +190,12 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('Review the case and answer all clinical questions and MCQs.')
             ->assertDontSee('Questions for participants')
             ->assertDontSee('Clinical Question 1');
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.cases'))
+            ->assertOk()
+            ->assertSee('data-case-switch-confirm="true"', false)
+            ->assertSee('data-case-label="Case Study 1"', false);
 
         $caseTwoHtml = $caseTwoPage->getContent();
         $tablePos = strpos($caseTwoHtml, 'Before IVF 1');

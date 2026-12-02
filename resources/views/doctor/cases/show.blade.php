@@ -6,8 +6,8 @@
     .register-card.case-card.case-brief-card {
         width: 100%;
         max-width: min(1060px, 92vw);
-        height: min(820px, 94dvh);
-        max-height: 94dvh;
+        height: min(850px, 96dvh);
+        max-height: 96dvh;
         padding: clamp(10px, 1.8dvh, 22px) clamp(16px, 3.2vw, 38px);
         overflow: hidden;
     }
@@ -322,8 +322,8 @@
         .register-card.case-card.case-brief-card {
             width: min(1080px, 92vw);
             max-width: min(1080px, 92vw);
-            height: min(820px, 94dvh);
-            max-height: 94dvh;
+            height: min(860px, 96dvh);
+            max-height: 96dvh;
             overflow: hidden;
             padding: 20px 38px;
         }
@@ -396,8 +396,8 @@
         .register-card.case-card.case-brief-card {
             width: min(1160px, 86vw);
             max-width: min(1160px, 86vw);
-            height: min(880px, 91dvh);
-            max-height: 91dvh;
+            height: min(920px, 94dvh);
+            max-height: 94dvh;
             overflow: hidden;
             padding: 26px 46px;
         }
@@ -435,8 +435,8 @@
         .register-card.case-card.case-brief-card {
             width: min(1080px, 92vw);
             max-width: min(1080px, 92vw);
-            height: min(820px, 95dvh);
-            max-height: 95dvh;
+            height: min(860px, 97dvh);
+            max-height: 97dvh;
             overflow: hidden;
             padding: 16px 34px;
         }
@@ -452,8 +452,8 @@
     @media (max-width: 600px) {
         .register-card.case-card.case-brief-card {
             width: 100%;
-            height: 97dvh;
-            max-height: 97dvh;
+            height: 98dvh;
+            max-height: 98dvh;
             overflow: hidden;
             padding: 10px 13px;
         }
@@ -636,7 +636,7 @@
                     </button>
                 </div>
                 @if(!empty($otherCaseStudy))
-                    <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}">
+                    <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
                         <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
                         <i class="fa-solid fa-arrow-right-arrow-left"></i>
                     </a>

@@ -10,14 +10,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="{{ asset('meyer/style.css') }}">
     <link rel="preload" as="image" href="{{ asset('meyer/inside_bg_desktop.png') }}" media="(min-width: 769px)">
     <link rel="preload" as="image" href="{{ asset('meyer/inside_bg_mobile.png') }}" media="(max-width: 768px)">
     <style>
         html,body.doctor-inside-bg{height:100dvh;max-height:100dvh;overflow:hidden}
         html:fullscreen{height:100dvh;max-height:100dvh;overflow:hidden!important}
-        .page-wrapper{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(8px,1.8dvh,20px) clamp(12px,3vw,24px)}
-        .register-card.case-card{display:flex;width:100%;max-width:min(1060px,92vw);height:min(820px,94dvh);max-height:94dvh;overflow:hidden;background:rgba(255,255,255,.97);backdrop-filter:none}.case-card #caseStudyForm{display:flex;flex:1;min-height:0;overflow:hidden}.case-card .case-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:8px}.case-card .case-answer-group{display:flex;flex-direction:column;flex:1 0 auto;min-height:0}.case-card textarea.form-control.case-textarea{flex:1;height:100%;min-height:clamp(120px,22dvh,190px)}.case-card .form-footer{position:relative;z-index:5;flex:0 0 auto;margin-top:8px;padding-top:8px;background:#fff}.case-card .btn-submit{display:flex!important;flex:0 0 auto;visibility:visible!important;opacity:1!important}.case-answer-control{padding:11px 14px;height:44px}.answer-options{display:grid;gap:9px;padding-bottom:4px}.answer-option{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1.5px solid var(--border-color);border-radius:9px;background:#fafbfc;cursor:pointer;font-size:13px;transition:.2s}.answer-option:hover{border-color:var(--brand-red);background:#fff8f8}.answer-option input{margin-top:2px;accent-color:var(--brand-red)}.assessment-error{font-size:11px;color:var(--error-color);margin-top:5px}.feedback-box{border:1px solid var(--border-color);border-left:3.5px solid var(--brand-red);border-radius:9px;background:#fafbfc;padding:11px 14px}.feedback-box+.feedback-box{margin-top:9px}.feedback-box strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:4px}.feedback-box p{font-size:13px;line-height:1.5}.feedback-status{display:flex;align-items:center;gap:9px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;margin-bottom:10px}.feedback-status.correct{color:var(--success-color)}.feedback-status.incorrect{color:var(--error-color)}.feedback-status.recorded{color:#476477}.explanation-box{margin-top:10px;padding:11px 14px;background:var(--brand-red-light);border-radius:9px;font-size:12.5px;line-height:1.55}.success-banner{overflow-y:auto}.success-banner.visible{display:flex}.success-modal,.instructions-modal{margin:auto}body:has(#thankYouBanner.visible) .register-card.case-card,body.has-thankyou-modal .register-card.case-card{display:none!important}.btn-submit{text-decoration:none}.btn-close-modal{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.empty-state{display:grid;place-items:center;text-align:center;flex:1;color:var(--text-muted)}
+        .page-wrapper{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(6px,1.2dvh,14px) clamp(12px,3vw,24px)}
+        .register-card.case-card{display:flex;width:100%;max-width:min(1060px,92vw);height:min(850px,96dvh);max-height:96dvh;overflow:hidden;background:rgba(255,255,255,.97);backdrop-filter:none}.case-card #caseStudyForm{display:flex;flex:1;min-height:0;overflow:hidden}.case-card .case-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:8px}.case-card .case-answer-group{display:flex;flex-direction:column;flex:1 0 auto;min-height:0}.case-card textarea.form-control.case-textarea{flex:1;height:100%;min-height:clamp(120px,22dvh,190px)}.case-card .form-footer{position:relative;z-index:5;flex:0 0 auto;margin-top:8px;padding-top:8px;background:#fff}.case-card .btn-submit{display:flex!important;flex:0 0 auto;visibility:visible!important;opacity:1!important}.case-answer-control{padding:11px 14px;height:44px}.answer-options{display:grid;gap:9px;padding-bottom:4px}.answer-option{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1.5px solid var(--border-color);border-radius:9px;background:#fafbfc;cursor:pointer;font-size:13px;transition:.2s}.answer-option:hover{border-color:var(--brand-red);background:#fff8f8}.answer-option input{margin-top:2px;accent-color:var(--brand-red)}.assessment-error{font-size:11px;color:var(--error-color);margin-top:5px}.feedback-box{border:1px solid var(--border-color);border-left:3.5px solid var(--brand-red);border-radius:9px;background:#fafbfc;padding:11px 14px}.feedback-box+.feedback-box{margin-top:9px}.feedback-box strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:4px}.feedback-box p{font-size:13px;line-height:1.5}.feedback-status{display:flex;align-items:center;gap:9px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;margin-bottom:10px}.feedback-status.correct{color:var(--success-color)}.feedback-status.incorrect{color:var(--error-color)}.feedback-status.recorded{color:#476477}.explanation-box{margin-top:10px;padding:11px 14px;background:var(--brand-red-light);border-radius:9px;font-size:12.5px;line-height:1.55}.success-banner{overflow-y:auto}.success-banner.visible{display:flex}.success-modal,.instructions-modal{margin:auto}body:has(#thankYouBanner.visible) .register-card.case-card,body.has-thankyou-modal .register-card.case-card{display:none!important}.btn-submit{text-decoration:none}.btn-close-modal{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.empty-state{display:grid;place-items:center;text-align:center;flex:1;color:var(--text-muted)}
         .question-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:clamp(12.5px,1.65dvh,14.5px);color:var(--brand-red);margin-bottom:4px;line-height:1.3}
         .moderator-brief-shell{display:flex;flex-direction:column;justify-content:space-between;flex:1;min-height:0;padding-top:clamp(8px,1.4dvh,14px);overflow:hidden}
         .moderator-brief-body{display:flex;flex-direction:column;gap:clamp(8px,1.3dvh,14px);flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:8px}
@@ -28,9 +29,9 @@
         .fullscreen-fab:hover,.fullscreen-fab:focus-visible{background:var(--brand-red);color:#fff;border-color:var(--brand-red);transform:translateY(-2px);box-shadow:0 12px 28px rgba(200,30,43,.32);outline:none}
         .fullscreen-fab[hidden]{display:none!important}
         @media(max-width:600px){.fullscreen-fab{right:14px;bottom:14px;width:38px;height:38px;border-radius:10px;font-size:15px}.moderator-brief-card{padding:8px 10px;font-size:11px;line-height:1.36}.moderator-brief-title{font-size:13px}}
-        @media(max-width:480px){.page-wrapper{padding:8px 10px}.register-card.case-card{width:100%;height:97dvh;max-height:97dvh}}
-        @media(min-width:769px){.register-card.case-card{width:min(1060px,92vw);max-width:min(1060px,92vw);height:min(820px,94dvh);max-height:94dvh;padding:20px 40px}.case-answer-control{height:46px;font-size:15px}.answer-option{font-size:15px;padding:13px 15px}.assessment-error{font-size:13px}textarea.form-control.case-textarea{font-size:15px;line-height:1.6}.question-title{font-size:16.5px;margin-bottom:6px}.moderator-brief-title{font-size:18.5px}.moderator-brief-card{padding:14px 18px;font-size:14.5px;line-height:1.56}}
-        @media(min-width:1600px){.register-card.case-card{width:min(1160px,88vw);max-width:min(1160px,88vw);height:min(880px,92dvh);max-height:92dvh;padding:28px 48px}.answer-option{font-size:16px}textarea.form-control.case-textarea{font-size:16px}.question-title{font-size:18px}.moderator-brief-title{font-size:20px}.moderator-brief-card{padding:17px 20px;font-size:15.5px;line-height:1.62}}
+        @media(max-width:480px){.page-wrapper{padding:6px 8px}.register-card.case-card{width:100%;height:98dvh;max-height:98dvh}}
+        @media(min-width:769px){.register-card.case-card{width:min(1060px,92vw);max-width:min(1060px,92vw);height:min(860px,96dvh);max-height:96dvh;padding:20px 40px}.case-answer-control{height:46px;font-size:15px}.answer-option{font-size:15px;padding:13px 15px}.assessment-error{font-size:13px}textarea.form-control.case-textarea{font-size:15px;line-height:1.6}.question-title{font-size:16.5px;margin-bottom:6px}.moderator-brief-title{font-size:18.5px}.moderator-brief-card{padding:14px 18px;font-size:14.5px;line-height:1.56}}
+        @media(min-width:1600px){.register-card.case-card{width:min(1160px,88vw);max-width:min(1160px,88vw);height:min(920px,95dvh);max-height:95dvh;padding:28px 48px}.answer-option{font-size:16px}textarea.form-control.case-textarea{font-size:16px}.question-title{font-size:18px}.moderator-brief-title{font-size:20px}.moderator-brief-card{padding:17px 20px;font-size:15.5px;line-height:1.62}}
     </style>
     @stack('styles')
 </head>
@@ -41,6 +42,7 @@
         <i class="fa-solid fa-expand" aria-hidden="true"></i>
     </button>
 @endunless
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 (() => {
     // Cross-OS / Cross-Browser Fullscreen Toggle (only present after choosing a case)
@@ -119,6 +121,38 @@
             syncFullscreenButton();
         }
     }
+
+    document.addEventListener('click', event => {
+        const switchLink = event.target.closest('a.case-switch-btn, a[data-case-switch-confirm="true"]');
+        if (!switchLink) return;
+        event.preventDefault();
+
+        const caseStudyLabel = switchLink.dataset.caseNumber
+            ? `Case Study ${switchLink.dataset.caseNumber}`
+            : (switchLink.dataset.caseLabel || 'this Case Study');
+
+        if (typeof Swal === 'undefined') {
+            window.location.href = switchLink.href;
+            return;
+        }
+
+        Swal.fire({
+            target: getFullscreenElement() || document.body,
+            title: `Switch to ${caseStudyLabel}?`,
+            text: 'Your submitted responses are already saved.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Switch Case',
+            cancelButtonText: 'Stay Here',
+            confirmButtonColor: '#c81e2b',
+            cancelButtonColor: '#5a6270',
+            reverseButtons: true,
+        }).then(result => {
+            if (result.isConfirmed) {
+                window.location.href = switchLink.href;
+            }
+        });
+    });
 })();
 </script>
 @stack('scripts')
