@@ -38,20 +38,13 @@
             </div>
             <div class="form-footer">
                 <div class="btn-action-row">
-                    <a href="{{ route('doctor.cases') }}" class="btn-prev btn-case-view" id="qaBackToCasesBtn">
+                    <a href="{{ route('doctor.case.show', $caseStudy->case_number ?? $caseNumber ?? 1) }}" class="btn-prev btn-case-view" id="qaBackToCasesBtn">
                         <span>View Case {{ $caseStudy->case_number ?? $caseNumber ?? 1 }}</span>
                     </a>
                     <button type="submit" class="btn-submit" id="qaSubmitBtn"><span id="qaSubmitLabel">{{ $number < $total ? 'Next' : 'Submit Answer' }}</span><i class="fa-solid fa-arrow-right"></i></button>
                 </div>
-                @if(!empty($otherCaseStudy))
-                    <div class="case-switch-row">
-                        <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
-                            <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
-                        </a>
-                    </div>
-                @endif
                 <div class="footer-note"><i class="fa-solid fa-shield-heart"></i> Responses are reviewed by the Meyer Vitabiotics Medical Board.</div>
-                @include('doctor.partials.bottom-logo')
+                @include('doctor.partials.bottom-logo', ['showCaseSwitch' => true])
             </div>
         </form>
     @elseif(!empty($isComplete) && $hasModeratorBrief)
