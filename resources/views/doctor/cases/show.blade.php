@@ -6,10 +6,11 @@
     .register-card.case-card.case-brief-card {
         width: 100%;
         max-width: min(1060px, 92vw);
-        height: min(850px, 96dvh);
-        max-height: 96dvh;
+        min-height: min(760px, 92dvh);
+        height: auto;
+        max-height: none;
         padding: clamp(10px, 1.8dvh, 22px) clamp(16px, 3.2vw, 38px);
-        overflow: hidden;
+        overflow: visible;
     }
     .case-brief-card .form-header {
         gap: clamp(3px, 0.5dvh, 6px);
@@ -26,36 +27,35 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        flex: 1;
-        min-height: 0;
+        flex: 1 0 auto;
+        min-height: auto;
         padding-top: clamp(6px, 1.1dvh, 12px);
-        overflow: hidden;
+        overflow: visible;
     }
     .case-brief-card .case-brief-shell .case-body {
         display: flex;
         flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
         padding-right: 0;
         gap: clamp(6px, 1.1dvh, 10px);
     }
     .case-slides-viewport {
-        flex: 1;
-        min-height: 0;
+        flex: 0 0 auto;
+        min-height: auto;
         display: flex;
         flex-direction: column;
-        overflow: hidden;
+        overflow: visible;
     }
     .case-slide {
         display: none;
         flex-direction: column;
         gap: clamp(6px, 1.1dvh, 10px);
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
-        padding-right: 6px;
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
+        padding-right: 0;
     }
     .case-slide.is-active {
         display: flex;
@@ -228,9 +228,9 @@
     #qaStageWrap {
         display: flex;
         flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
+        flex: 1 0 auto;
+        min-height: auto;
+        overflow: visible;
     }
     #qaStageWrap[hidden] {
         display: none !important;
@@ -322,10 +322,11 @@
         .register-card.case-card.case-brief-card {
             width: min(1080px, 92vw);
             max-width: min(1080px, 92vw);
-            height: min(860px, 96dvh);
-            max-height: 96dvh;
-            overflow: hidden;
-            padding: 20px 38px;
+            min-height: min(800px, 93dvh);
+            height: auto;
+            max-height: none;
+            overflow: visible;
+            padding: 22px 38px;
         }
         .case-brief-card .logo-img {
             height: 52px;
@@ -396,9 +397,10 @@
         .register-card.case-card.case-brief-card {
             width: min(1160px, 86vw);
             max-width: min(1160px, 86vw);
-            height: min(920px, 94dvh);
-            max-height: 94dvh;
-            overflow: hidden;
+            min-height: min(860px, 91dvh);
+            height: auto;
+            max-height: none;
+            overflow: visible;
             padding: 26px 46px;
         }
         .case-brief-card .header-title-group h1 {
@@ -435,10 +437,11 @@
         .register-card.case-card.case-brief-card {
             width: min(1080px, 92vw);
             max-width: min(1080px, 92vw);
-            height: min(860px, 97dvh);
-            max-height: 97dvh;
-            overflow: hidden;
-            padding: 16px 34px;
+            min-height: min(760px, 94dvh);
+            height: auto;
+            max-height: none;
+            overflow: visible;
+            padding: 18px 34px;
         }
         .clinical-table tbody td {
             padding: 5.5px 14px;
@@ -452,10 +455,11 @@
     @media (max-width: 600px) {
         .register-card.case-card.case-brief-card {
             width: 100%;
-            height: 98dvh;
-            max-height: 98dvh;
-            overflow: hidden;
-            padding: 10px 13px;
+            min-height: 92dvh;
+            height: auto;
+            max-height: none;
+            overflow: visible;
+            padding: 12px 13px;
         }
         .case-brief-card .logo-img {
             height: 32px;
@@ -508,6 +512,12 @@
 <div class="page-wrapper">
     <main class="register-card case-card case-brief-card">
         <header class="form-header" id="caseHeaderBox">
+            @if(!empty($otherCaseStudy))
+                <a class="case-switch-btn case-switch-btn--top" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
+                    <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                </a>
+            @endif
             @include('doctor.partials.top-logos')
             <div class="header-title-group">
                 <h1 id="caseMainTitle">CASE {{ $caseStudy->case_number }}: {{ $caseStudy->title }}</h1>
@@ -619,8 +629,7 @@
             <div class="form-footer">
                 <div class="btn-action-row">
                     <a href="{{ route('doctor.cases') }}" class="btn-prev" id="backToCasesBtn">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span>Cases</span>
+                        <span>Case {{ $caseStudy->case_number }}</span>
                     </a>
                     <button type="button" class="btn-prev" id="casePrevBtn" hidden style="display:none">
                         <i class="fa-solid fa-arrow-left"></i>
@@ -635,12 +644,6 @@
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
-                @if(!empty($otherCaseStudy))
-                    <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
-                        <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
-                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                    </a>
-                @endif
                 @include('doctor.partials.bottom-logo')
             </div>
         </div>
@@ -722,11 +725,16 @@
         prevBtn.style.setProperty('display', isFirst ? 'none' : 'inline-flex', 'important');
         nextBtn.style.setProperty('display', isLast ? 'none' : 'flex', 'important');
         openInstructionsBtn.style.setProperty('display', isLast ? 'flex' : 'none', 'important');
-        if (activeSlide) activeSlide.scrollTop = 0;
     }
 
-    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
-    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+    prevBtn.addEventListener('click', () => {
+        renderSlide(currentIndex - 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+        renderSlide(currentIndex + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
     openInstructionsBtn.addEventListener('click', () => {
         instructionsPopup.classList.add('visible');
     });
@@ -748,9 +756,8 @@
             if (qaStageWrap) {
                 qaStageWrap.hidden = false;
                 qaStageWrap.style.display = 'flex';
-                const qaBody = qaStageWrap.querySelector('.case-body');
-                if (qaBody) qaBody.scrollTop = 0;
             }
+            window.scrollTo(0, 0);
             const firstInput = qaStageWrap?.querySelector('input, textarea');
             if (firstInput) firstInput.focus({ preventScroll: true });
         });
