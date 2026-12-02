@@ -512,18 +512,18 @@
 <div class="page-wrapper">
     <main class="register-card case-card case-brief-card">
         <header class="form-header" id="caseHeaderBox">
-            @if(!empty($otherCaseStudy))
-                <a class="case-switch-btn case-switch-btn--top" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
-                    <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
-                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                </a>
-            @endif
             @include('doctor.partials.top-logos')
             <div class="header-title-group">
                 <h1 id="caseMainTitle">CASE {{ $caseStudy->case_number }}: {{ $caseStudy->title }}</h1>
                 <p id="caseMainSubtitle" hidden>Share your diagnostic &amp; nutritional approach</p>
             </div>
         </header>
+        @if(!empty($otherCaseStudy))
+            <a class="case-switch-btn case-switch-btn--top" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
+                <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </a>
+        @endif
 
         <div class="case-brief-shell" id="caseSlidesStage">
             <div class="case-body">

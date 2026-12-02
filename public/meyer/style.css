@@ -439,8 +439,8 @@ label.error {
 
 .case-switch-btn.case-switch-btn--top {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 22px;
+  right: 38px;
   width: auto;
   min-height: 36px;
   padding: 6px 14px;
@@ -462,14 +462,21 @@ label.error {
   transform: translateY(-1px);
 }
 
+@media (min-width: 1600px) and (min-height: 900px) {
+  .case-switch-btn.case-switch-btn--top {
+    top: 26px;
+    right: 46px;
+  }
+}
+
 @media (max-width: 768px) {
   .case-switch-btn.case-switch-btn--top {
     position: static;
-    align-self: flex-end;
+    align-self: center;
+    margin: 10px auto 2px;
     min-height: 32px;
-    padding: 5px 11px;
+    padding: 5px 12px;
     font-size: 11.5px;
-    margin-bottom: 2px;
   }
 }
 
