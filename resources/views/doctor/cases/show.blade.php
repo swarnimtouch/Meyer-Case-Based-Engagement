@@ -4,11 +4,12 @@
 @push('styles')
 <style>
     .register-card.case-card.case-brief-card {
-        max-width: min(1020px, 90vw);
-        height: auto;
-        max-height: none;
+        width: 100%;
+        max-width: min(1060px, 92vw);
+        height: min(820px, 94dvh);
+        max-height: 94dvh;
         padding: clamp(10px, 1.8dvh, 22px) clamp(16px, 3.2vw, 38px);
-        overflow: visible;
+        overflow: hidden;
     }
     .case-brief-card .form-header {
         gap: clamp(3px, 0.5dvh, 6px);
@@ -25,35 +26,36 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        flex: 0 0 auto;
-        min-height: auto;
+        flex: 1;
+        min-height: 0;
         padding-top: clamp(6px, 1.1dvh, 12px);
-        overflow: visible;
+        overflow: hidden;
     }
-    .case-brief-card .case-body {
+    .case-brief-card .case-brief-shell .case-body {
         display: flex;
         flex-direction: column;
-        flex: 0 0 auto;
-        min-height: auto;
-        overflow: visible;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
         padding-right: 0;
         gap: clamp(6px, 1.1dvh, 10px);
     }
     .case-slides-viewport {
-        flex: 0 0 auto;
-        min-height: auto;
+        flex: 1;
+        min-height: 0;
         display: flex;
         flex-direction: column;
-        overflow: visible;
+        overflow: hidden;
     }
     .case-slide {
         display: none;
         flex-direction: column;
         gap: clamp(6px, 1.1dvh, 10px);
-        flex: 0 0 auto;
-        min-height: auto;
-        overflow: visible;
-        padding-right: 0;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 6px;
     }
     .case-slide.is-active {
         display: flex;
@@ -226,9 +228,9 @@
     #qaStageWrap {
         display: flex;
         flex-direction: column;
-        flex: 0 0 auto;
-        min-height: auto;
-        overflow: visible;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
     }
     #qaStageWrap[hidden] {
         display: none !important;
@@ -318,11 +320,12 @@
 
     @media (min-width: 769px) {
         .register-card.case-card.case-brief-card {
+            width: min(1080px, 92vw);
             max-width: min(1080px, 92vw);
-            height: auto;
-            max-height: none;
-            overflow: visible;
-            padding: 24px 38px;
+            height: min(820px, 94dvh);
+            max-height: 94dvh;
+            overflow: hidden;
+            padding: 20px 38px;
         }
         .case-brief-card .logo-img {
             height: 52px;
@@ -391,10 +394,11 @@
 
     @media (min-width: 1600px) and (min-height: 900px) {
         .register-card.case-card.case-brief-card {
+            width: min(1160px, 86vw);
             max-width: min(1160px, 86vw);
-            height: auto;
-            max-height: none;
-            overflow: visible;
+            height: min(880px, 91dvh);
+            max-height: 91dvh;
+            overflow: hidden;
             padding: 26px 46px;
         }
         .case-brief-card .header-title-group h1 {
@@ -429,11 +433,12 @@
 
     @media (max-height: 760px) and (min-width: 769px) {
         .register-card.case-card.case-brief-card {
+            width: min(1080px, 92vw);
             max-width: min(1080px, 92vw);
-            height: auto;
-            max-height: none;
-            overflow: visible;
-            padding: 18px 34px;
+            height: min(820px, 95dvh);
+            max-height: 95dvh;
+            overflow: hidden;
+            padding: 16px 34px;
         }
         .clinical-table tbody td {
             padding: 5.5px 14px;
@@ -446,10 +451,11 @@
 
     @media (max-width: 600px) {
         .register-card.case-card.case-brief-card {
-            height: auto;
-            max-height: none;
-            overflow: visible;
-            padding: 12px 13px;
+            width: 100%;
+            height: 97dvh;
+            max-height: 97dvh;
+            overflow: hidden;
+            padding: 10px 13px;
         }
         .case-brief-card .logo-img {
             height: 32px;
@@ -716,16 +722,11 @@
         prevBtn.style.setProperty('display', isFirst ? 'none' : 'inline-flex', 'important');
         nextBtn.style.setProperty('display', isLast ? 'none' : 'flex', 'important');
         openInstructionsBtn.style.setProperty('display', isLast ? 'flex' : 'none', 'important');
+        if (activeSlide) activeSlide.scrollTop = 0;
     }
 
-    prevBtn.addEventListener('click', () => {
-        renderSlide(currentIndex - 1);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    nextBtn.addEventListener('click', () => {
-        renderSlide(currentIndex + 1);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
     openInstructionsBtn.addEventListener('click', () => {
         instructionsPopup.classList.add('visible');
     });
@@ -747,8 +748,9 @@
             if (qaStageWrap) {
                 qaStageWrap.hidden = false;
                 qaStageWrap.style.display = 'flex';
+                const qaBody = qaStageWrap.querySelector('.case-body');
+                if (qaBody) qaBody.scrollTop = 0;
             }
-            window.scrollTo(0, 0);
             const firstInput = qaStageWrap?.querySelector('input, textarea');
             if (firstInput) firstInput.focus({ preventScroll: true });
         });

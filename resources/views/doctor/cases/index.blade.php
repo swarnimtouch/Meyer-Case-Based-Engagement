@@ -4,10 +4,11 @@
 @push('styles')
 <style>
     .register-card.case-card.case-select-card {
+        width: 100%;
         max-width: {{ $cases->count() >= 3 ? '980px' : '820px' }};
-        height: auto;
-        max-height: none;
-        overflow: visible;
+        height: min(760px, 94dvh);
+        max-height: 94dvh;
+        overflow: hidden;
     }
     .case-select-card .logo-img {
         height: clamp(44px, 6.2dvh, 58px);
@@ -16,8 +17,12 @@
         display: flex;
         flex-direction: column;
         gap: clamp(10px, 1.8dvh, 16px);
+        flex: 1;
+        min-height: 0;
         padding-top: clamp(12px, 2dvh, 18px);
-        overflow: visible;
+        padding-right: 6px;
+        overflow-y: auto;
+        overflow-x: hidden;
     }
     .case-grid {
         display: grid;
@@ -145,11 +150,11 @@
     }
     @media (min-width: 769px) {
         .register-card.case-card.case-select-card {
+            width: {{ $cases->count() >= 3 ? 'min(1160px, 92vw)' : 'min(1040px, 92vw)' }};
             max-width: {{ $cases->count() >= 3 ? 'min(1160px, 92vw)' : 'min(1040px, 92vw)' }};
-            height: auto;
-            min-height: min(560px, 92dvh);
-            max-height: none;
-            overflow: visible;
+            height: min(680px, 92dvh);
+            max-height: 94dvh;
+            overflow: hidden;
             padding: 24px 38px;
         }
         .case-select-card .logo-img {
@@ -179,7 +184,10 @@
     }
     @media (min-width: 1600px) and (min-height: 900px) {
         .register-card.case-card.case-select-card {
+            width: {{ $cases->count() >= 3 ? '1240px' : '1060px' }};
             max-width: {{ $cases->count() >= 3 ? '1240px' : '1060px' }};
+            height: min(740px, 90dvh);
+            max-height: 92dvh;
             padding: 32px 46px;
         }
         .case-choice-card h3 {
@@ -195,9 +203,10 @@
     }
     @media (max-width: 640px) {
         .register-card.case-card.case-select-card {
-            height: auto;
-            max-height: none;
-            overflow: visible;
+            width: 100%;
+            height: 96dvh;
+            max-height: 96dvh;
+            overflow: hidden;
             padding: 12px 14px;
         }
         .case-select-card .logo-img {

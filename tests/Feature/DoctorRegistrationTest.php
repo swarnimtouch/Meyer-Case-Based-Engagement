@@ -16,7 +16,9 @@ class DoctorRegistrationTest extends TestCase
             ->assertOk()
             ->assertSee('Doctor Registration')
             ->assertSee('Doctor Email ID')
+            ->assertSee('Already registered?')
             ->assertSee('Login Here')
+            ->assertDontSee('Your information is encrypted and strictly confidential.')
             ->assertSee(route('doctor.login'), false)
             ->assertSee('fertivision_logo.png')
             ->assertSee('ifs_logo.png')
@@ -41,6 +43,9 @@ class DoctorRegistrationTest extends TestCase
             ->assertOk()
             ->assertSee('Doctor Login')
             ->assertSee('Doctor Email ID')
+            ->assertSee('New doctor?')
+            ->assertSee('Register here')
+            ->assertDontSee('Access is limited to registered, active doctors.')
             ->assertSee('name="email"', false)
             ->assertDontSee('name="password"', false);
 

@@ -81,7 +81,8 @@
                 container.innerHTML = `<div class="answer-options">${items}</div>`;
             }
 
-            window.scrollTo(0, 0);
+            const qaBody = document.querySelector('#qaStageWrap .case-body');
+            if (qaBody) qaBody.scrollTop = 0;
             const firstInput = container.querySelector('input, textarea');
             if (firstInput) firstInput.focus({ preventScroll: true });
         }
@@ -133,7 +134,8 @@
                     if (hasModeratorBrief && moderatorStage) {
                         moderatorStage.hidden = false;
                         moderatorStage.style.display = 'flex';
-                        window.scrollTo(0, 0);
+                        const modBody = moderatorStage.querySelector('.moderator-brief-body');
+                        if (modBody) modBody.scrollTop = 0;
                     } else if (thankYouBanner) {
                         document.body.classList.add('has-thankyou-modal');
                         thankYouBanner.classList.add('visible');

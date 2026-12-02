@@ -60,7 +60,6 @@
             <div class="form-footer">
                 <button type="submit" class="btn-submit"><span>Start Case-Based Assessment</span><i class="fa-solid fa-arrow-right"></i></button>
                 <div class="auth-switch">Already registered? <a href="{{ route('doctor.login') }}">Login Here</a></div>
-                <div class="footer-note"><i class="fa-solid fa-lock"></i> Your information is encrypted and strictly confidential.</div>
                 @include('doctor.partials.bottom-logo')
             </div>
         </form>
