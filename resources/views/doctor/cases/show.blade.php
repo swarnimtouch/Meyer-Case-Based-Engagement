@@ -518,12 +518,6 @@
                 <p id="caseMainSubtitle" hidden>Share your diagnostic &amp; nutritional approach</p>
             </div>
         </header>
-        @if(!empty($otherCaseStudy))
-            <a class="case-switch-btn case-switch-btn--top" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
-                <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
-                <i class="fa-solid fa-arrow-right-arrow-left"></i>
-            </a>
-        @endif
 
         <div class="case-brief-shell" id="caseSlidesStage">
             <div class="case-body">
@@ -628,8 +622,8 @@
 
             <div class="form-footer">
                 <div class="btn-action-row">
-                    <a href="{{ route('doctor.cases') }}" class="btn-prev" id="backToCasesBtn">
-                        <span>Case {{ $caseStudy->case_number }}</span>
+                    <a href="{{ route('doctor.cases') }}" class="btn-prev btn-case-view" id="backToCasesBtn">
+                        <span>View Case {{ $caseStudy->case_number }}</span>
                     </a>
                     <button type="button" class="btn-prev" id="casePrevBtn" hidden style="display:none">
                         <i class="fa-solid fa-arrow-left"></i>
@@ -644,6 +638,13 @@
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
+                @if(!empty($otherCaseStudy))
+                    <div class="case-switch-row">
+                        <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
+                            <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
+                        </a>
+                    </div>
+                @endif
                 @include('doctor.partials.bottom-logo')
             </div>
         </div>
