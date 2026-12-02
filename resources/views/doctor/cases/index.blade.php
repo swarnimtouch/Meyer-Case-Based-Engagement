@@ -6,8 +6,8 @@
     .register-card.case-card.case-select-card {
         width: 100%;
         max-width: {{ $cases->count() >= 3 ? '980px' : '820px' }};
-        height: min(760px, 94dvh);
-        max-height: 94dvh;
+        height: min(800px, 96dvh);
+        max-height: 96dvh;
         overflow: hidden;
     }
     .case-select-card .logo-img {
@@ -152,8 +152,8 @@
         .register-card.case-card.case-select-card {
             width: {{ $cases->count() >= 3 ? 'min(1160px, 92vw)' : 'min(1040px, 92vw)' }};
             max-width: {{ $cases->count() >= 3 ? 'min(1160px, 92vw)' : 'min(1040px, 92vw)' }};
-            height: min(680px, 92dvh);
-            max-height: 94dvh;
+            height: min(730px, 95dvh);
+            max-height: 96dvh;
             overflow: hidden;
             padding: 24px 38px;
         }
@@ -186,8 +186,8 @@
         .register-card.case-card.case-select-card {
             width: {{ $cases->count() >= 3 ? '1240px' : '1060px' }};
             max-width: {{ $cases->count() >= 3 ? '1240px' : '1060px' }};
-            height: min(740px, 90dvh);
-            max-height: 92dvh;
+            height: min(790px, 94dvh);
+            max-height: 95dvh;
             padding: 32px 46px;
         }
         .case-choice-card h3 {
@@ -204,8 +204,8 @@
     @media (max-width: 640px) {
         .register-card.case-card.case-select-card {
             width: 100%;
-            height: 96dvh;
-            max-height: 96dvh;
+            height: 98dvh;
+            max-height: 98dvh;
             overflow: hidden;
             padding: 12px 14px;
         }
@@ -266,7 +266,7 @@
                                     <p>{{ $case->clinical_focus }}</p>
                                 @endif
                                 <footer class="case-choice-footer">
-                                    <a href="{{ route('doctor.case.show', $case->case_number) }}" class="case-card-link">
+                                    <a href="{{ route('doctor.case.show', $case->case_number) }}" class="case-card-link" @if(!empty($doctor->selected_case) && (int) $doctor->selected_case !== (int) $case->case_number) data-case-switch-confirm="true" data-case-number="{{ $case->case_number }}" data-case-label="Case Study {{ $case->case_number }}" @endif>
                                         <span>Open Case {{ $case->case_number }}</span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </a>
