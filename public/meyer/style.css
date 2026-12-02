@@ -393,7 +393,9 @@ label.error {
 
 .auth-switch {
   text-align: center;
-  font-size: clamp(11px, 1.4dvh, 12.5px);
+  font-size: clamp(13.5px, 1.85dvh, 15px);
+  line-height: 1.4;
+  margin-top: 2px;
   color: var(--text-muted);
 }
 
@@ -1626,6 +1628,10 @@ table.dataTable tbody tr:hover {
     font-size: 12.5px;
   }
 
+  .auth-switch {
+    font-size: 15px;
+  }
+
   .question-badge {
     font-size: 13px;
     padding: 4px 12px;
@@ -1729,6 +1735,10 @@ table.dataTable tbody tr:hover {
 
   .footer-note {
     font-size: 13.5px;
+  }
+
+  .auth-switch {
+    font-size: 16px;
   }
 
   .question-text {

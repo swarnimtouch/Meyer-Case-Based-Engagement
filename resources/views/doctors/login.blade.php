@@ -44,7 +44,6 @@
             <div class="form-footer">
                 <button type="submit" class="btn-submit"><span>Login</span><i class="fa-solid fa-right-to-bracket"></i></button>
                 <div class="auth-switch">New doctor? <a href="{{ route('doctors.create') }}">Register here</a></div>
-                <div class="footer-note"><i class="fa-solid fa-lock"></i> Access is limited to registered, active doctors.</div>
                 @include('doctor.partials.bottom-logo')
             </div>
         </form>
