@@ -622,7 +622,7 @@
 
             <div class="form-footer">
                 <div class="btn-action-row">
-                    <a href="{{ route('doctor.cases') }}" class="btn-prev btn-case-view" id="backToCasesBtn">
+                    <a href="{{ route('doctor.case.show', $caseStudy->case_number) }}" class="btn-prev btn-case-view" id="backToCasesBtn" hidden style="display:none">
                         <span>View Case {{ $caseStudy->case_number }}</span>
                     </a>
                     <button type="button" class="btn-prev" id="casePrevBtn" hidden style="display:none">
@@ -638,14 +638,7 @@
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
-                @if(!empty($otherCaseStudy))
-                    <div class="case-switch-row">
-                        <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}" data-case-number="{{ $otherCaseStudy->case_number }}" data-case-label="Case Study {{ $otherCaseStudy->case_number }}">
-                            <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
-                        </a>
-                    </div>
-                @endif
-                @include('doctor.partials.bottom-logo')
+                @include('doctor.partials.bottom-logo', ['showCaseSwitch' => true])
             </div>
         </div>
 
@@ -699,6 +692,8 @@
     const stepLabel = document.getElementById('caseStepLabel');
     const progressFill = document.getElementById('caseProgressFill');
     const prevBtn = document.getElementById('casePrevBtn');
+    const backToCaseBtn = document.getElementById('backToCasesBtn');
+    const qaBackToCaseBtn = document.getElementById('qaBackToCasesBtn');
     const nextBtn = document.getElementById('caseNextBtn');
     const openInstructionsBtn = document.getElementById('caseOpenInstructionsBtn');
     const instructionsPopup = document.getElementById('instructionsPopup');
@@ -707,6 +702,7 @@
     const qaStageWrap = document.getElementById('qaStageWrap');
     const caseMainTitle = document.getElementById('caseMainTitle');
     const caseMainSubtitle = document.getElementById('caseMainSubtitle');
+    const initialCaseHeading = @json('CASE ' . $caseStudy->case_number . ': ' . $caseStudy->title);
     let currentIndex = 0;
 
     function renderSlide(index) {
@@ -720,14 +716,45 @@
         progressFill.style.width = `${totalSlides ? (stepNumber / totalSlides) * 100 : 100}%`;
 
         const isFirst = currentIndex === 0;
+        const showPrev = currentIndex >= 2;
         const isLast = currentIndex === totalSlides - 1;
 
-        prevBtn.hidden = isFirst;
-        prevBtn.style.setProperty('display', isFirst ? 'none' : 'inline-flex', 'important');
+        if (backToCaseBtn) {
+            backToCaseBtn.hidden = isFirst;
+            backToCaseBtn.style.setProperty('display', isFirst ? 'none' : 'inline-flex', 'important');
+        }
+        prevBtn.hidden = !showPrev;
+        prevBtn.style.setProperty('display', showPrev ? 'inline-flex' : 'none', 'important');
         nextBtn.style.setProperty('display', isLast ? 'none' : 'flex', 'important');
         openInstructionsBtn.style.setProperty('display', isLast ? 'flex' : 'none', 'important');
     }
 
+    if (backToCaseBtn) {
+        backToCaseBtn.addEventListener('click', event => {
+            event.preventDefault();
+            renderSlide(0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+    if (qaBackToCaseBtn && caseSlidesStage) {
+        qaBackToCaseBtn.addEventListener('click', event => {
+            event.preventDefault();
+            if (qaStageWrap) {
+                qaStageWrap.hidden = true;
+                qaStageWrap.style.display = 'none';
+            }
+            if (caseMainTitle) {
+                caseMainTitle.textContent = initialCaseHeading;
+            }
+            if (caseMainSubtitle) {
+                caseMainSubtitle.hidden = true;
+            }
+            caseSlidesStage.hidden = false;
+            caseSlidesStage.style.display = 'flex';
+            renderSlide(0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
     prevBtn.addEventListener('click', () => {
         renderSlide(currentIndex - 1);
         window.scrollTo({ top: 0, behavior: 'smooth' });
