@@ -44,11 +44,10 @@ class DoctorQuestionController extends Controller
 
         $isComplete = $total > 0 && ! $question;
 
-        if ($isComplete) {
-            $request->session()->forget(['assessment_doctor_id', 'assessment_case_number']);
-        }
+        $otherCaseStudy = $this->otherActiveCase($caseNumber);
+        $nextCaseStudy = $isComplete ? $this->nextIncompleteCase($doctor, $caseNumber) : $otherCaseStudy;
 
-        return view('doctor.questions.show', compact('doctor', 'caseStudy', 'caseNumber', 'question', 'total', 'answered', 'isComplete') + $this->branding());
+        return view('doctor.questions.show', compact('doctor', 'caseStudy', 'caseNumber', 'question', 'total', 'answered', 'isComplete', 'otherCaseStudy', 'nextCaseStudy') + $this->branding());
     }
 
     public function store(Request $request, Question $question): RedirectResponse|JsonResponse
@@ -125,15 +124,16 @@ class DoctorQuestionController extends Controller
             ->whereHas('question', fn ($query) => $query->where('case_number', $caseNumber)->where('status', 'active'))
             ->count();
         $isComplete = $total > 0 && ! $nextQuestion;
-
-        if ($isComplete) {
-            $request->session()->forget(['assessment_doctor_id', 'assessment_case_number']);
-        }
+        $nextCaseStudy = $isComplete ? $this->nextIncompleteCase($doctor, $caseNumber) : null;
 
         return response()->json([
             'answered' => $answered,
             'total' => $total,
             'is_complete' => $isComplete,
+            'next_case' => $nextCaseStudy ? [
+                'number' => $nextCaseStudy->case_number,
+                'url' => route('doctor.case.show', $nextCaseStudy->case_number),
+            ] : null,
             'next_question' => $nextQuestion ? [
                 'id' => $nextQuestion->id,
                 'question_title' => $nextQuestion->question_title,
@@ -143,6 +143,32 @@ class DoctorQuestionController extends Controller
                 'submit_url' => route('doctor.questions.store', $nextQuestion),
             ] : null,
         ]);
+    }
+
+    private function otherActiveCase(int $caseNumber): ?CaseStudy
+    {
+        return CaseStudy::where('status', 'active')
+            ->where('case_number', '!=', $caseNumber)
+            ->orderByRaw('CASE WHEN case_number = ? THEN 0 ELSE 1 END', [$caseNumber === 1 ? 2 : 1])
+            ->orderBy('case_number')
+            ->first();
+    }
+
+    private function nextIncompleteCase(mixed $doctor, int $caseNumber): ?CaseStudy
+    {
+        return CaseStudy::where('status', 'active')
+            ->where('case_number', '!=', $caseNumber)
+            ->orderByRaw('CASE WHEN case_number = ? THEN 0 ELSE 1 END', [$caseNumber === 1 ? 2 : 1])
+            ->orderBy('case_number')
+            ->get()
+            ->first(function (CaseStudy $caseStudy) use ($doctor): bool {
+                $questionIds = Question::where('case_number', $caseStudy->case_number)
+                    ->where('status', 'active')
+                    ->pluck('id');
+
+                return $questionIds->isNotEmpty()
+                    && $doctor->responses()->whereIn('question_id', $questionIds)->count() < $questionIds->count();
+            });
     }
 
     private function checkAnswer(array $answer, ?array $correct): ?bool

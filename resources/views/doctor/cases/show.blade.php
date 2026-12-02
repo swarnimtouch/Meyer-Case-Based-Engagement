@@ -72,6 +72,13 @@
         color: var(--brand-red);
         font-size: clamp(12.5px, 1.65dvh, 14.5px);
     }
+    .case-section-woman-icon {
+        width: clamp(15px, 2dvh, 18px);
+        height: clamp(15px, 2dvh, 18px);
+        color: var(--brand-red);
+        flex: 0 0 auto;
+        display: block;
+    }
     .clinical-focus-box {
         background: #fdf6f6;
         border-left: 3.5px solid var(--brand-red);
@@ -293,10 +300,20 @@
         display: flex;
         align-items: center;
         gap: 10px;
+        width: 100%;
+    }
+    .instructions-modal-actions form {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
     }
     .instructions-modal-actions .btn-submit {
         flex: 1;
+        width: 100%;
+        min-width: 0;
         text-decoration: none;
+        white-space: nowrap;
     }
 
     @media (min-width: 769px) {
@@ -515,7 +532,14 @@
 
                             @if(!empty($slide['heading']))
                                 <h2 class="case-section-heading">
-                                    <i class="{{ $slide['icon'] ?? 'fa-solid fa-notes-medical' }}"></i>
+                                    @if(strtolower(trim($slide['heading'])) === 'patient profile')
+                                        <svg class="case-section-woman-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                                            <circle cx="12" cy="4.25" r="2.35" fill="currentColor"/>
+                                            <path d="M9.25 7.25h5.5c.72 0 1.35.47 1.56 1.16l1.65 5.34a1.15 1.15 0 0 1-2.2.68l-1.16-3.76-.42 3.08 1.58 4.15h-2.43v3.7a1.13 1.13 0 0 1-2.26 0v-3.7H8.64l1.58-4.15-.42-3.08-1.16 3.76a1.15 1.15 0 0 1-2.2-.68l1.65-5.34c.21-.69.84-1.16 1.56-1.16Z" fill="currentColor"/>
+                                        </svg>
+                                    @else
+                                        <i class="{{ $slide['icon'] ?? 'fa-solid fa-notes-medical' }}"></i>
+                                    @endif
                                     <span>{{ $slide['heading'] }}</span>
                                 </h2>
                             @endif
@@ -605,6 +629,12 @@
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
+                @if(!empty($otherCaseStudy))
+                    <a class="case-switch-btn" href="{{ route('doctor.case.show', $otherCaseStudy->case_number) }}">
+                        <span>View Case Study {{ $otherCaseStudy->case_number }}</span>
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </a>
+                @endif
                 @include('doctor.partials.bottom-logo')
             </div>
         </div>
@@ -629,10 +659,20 @@
             @endif
         </div>
         <div class="instructions-modal-actions">
-            <a href="{{ route('doctor.questions') }}" class="btn-submit" id="startQuestionsBtn">
-                <span>Start Question</span>
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+            @if(!empty($isCaseComplete))
+                <form method="POST" action="{{ route('doctor.case.retake', $caseStudy->case_number) }}">
+                    @csrf
+                    <button type="submit" class="btn-submit" id="retakeAssessmentBtn">
+                        <span>Retake Assessment</span>
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('doctor.questions') }}" class="btn-submit" id="startQuestionsBtn">
+                    <span>Start Question</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            @endif
         </div>
     </div>
 </div>

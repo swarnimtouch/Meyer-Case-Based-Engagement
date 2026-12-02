@@ -13,11 +13,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DoctorController::class, 'create'])->name('doctors.create');
 Route::post('/doctors', [DoctorController::class, 'store'])->name('doctors.store');
+Route::get('/login', [DoctorController::class, 'login'])->name('doctor.login');
+Route::post('/login', [DoctorController::class, 'authenticate'])->name('doctor.login.store');
 
 Route::prefix('assessment')->name('doctor.')->group(function () {
     Route::middleware('doctor.auth')->group(function () {
+        Route::post('/logout', [DoctorController::class, 'destroy'])->name('logout');
         Route::get('/cases', [DoctorCaseController::class, 'index'])->name('cases');
         Route::get('/cases/{caseNumber}', [DoctorCaseController::class, 'show'])->whereNumber('caseNumber')->name('case.show');
+        Route::post('/cases/{caseNumber}/retake', [DoctorCaseController::class, 'retake'])->whereNumber('caseNumber')->name('case.retake');
         Route::get('/questions', [DoctorQuestionController::class, 'index'])->name('questions');
         Route::post('/questions/{question}', [DoctorQuestionController::class, 'store'])->name('questions.store');
     });

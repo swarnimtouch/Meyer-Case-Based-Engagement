@@ -39,6 +39,7 @@
                     <th>Case</th>
                     <th>Responses</th>
                     <th>Registered At</th>
+                    <th>Last Login At</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -63,6 +64,13 @@
                         @endif
                     </td>
                     <td style="white-space:nowrap">{{ $doctor->created_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST</td>
+                    <td style="white-space:nowrap">
+                        @if($doctor->last_login_at)
+                            {{ $doctor->last_login_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST
+                        @else
+                            <span class="muted">Not logged in yet</span>
+                        @endif
+                    </td>
                     <td>
                         <form class="delete-form" method="POST" action="{{ route('admin.doctors.destroy', $doctor) }}" data-title="Delete {{ $doctor->name }}?" data-message="The doctor and every submitted response will be permanently deleted.">
                             @csrf @method('DELETE')
@@ -159,13 +167,14 @@ $(function () {
             { responsivePriority: 1, targets: 0 },
             { responsivePriority: 2, targets: 6 },
             { responsivePriority: 3, targets: 7, orderable: false, searchable: false },
-            { responsivePriority: 4, targets: 9, orderable: false, searchable: false },
+            { responsivePriority: 4, targets: 10, orderable: false, searchable: false },
             { responsivePriority: 5, targets: 1 },
             { responsivePriority: 6, targets: 3 },
             { responsivePriority: 7, targets: 2 },
             { responsivePriority: 8, targets: 4 },
             { responsivePriority: 9, targets: 5 },
-            { responsivePriority: 10, targets: 8 }
+            { responsivePriority: 10, targets: 8 },
+            { responsivePriority: 11, targets: 9 }
         ]
     });
 

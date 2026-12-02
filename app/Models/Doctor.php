@@ -19,6 +19,7 @@ class Doctor extends Model
         'state',
         'selected_case',
         'is_active',
+        'last_login_at',
     ];
 
     protected function casts(): array
@@ -26,6 +27,7 @@ class Doctor extends Model
         return [
             'selected_case' => 'integer',
             'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 

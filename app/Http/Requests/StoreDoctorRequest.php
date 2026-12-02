@@ -2,9 +2,12 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Doctor;
 use App\Support\IndiaLocations;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class StoreDoctorRequest extends FormRequest
 {
@@ -52,5 +55,22 @@ class StoreDoctorRequest extends FormRequest
             'city.regex' => 'City name may only contain letters, spaces, apostrophes, dots, and hyphens.',
             'state.in' => 'Please select a valid state.',
         ];
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        $email = strtolower(trim((string) $this->input('email')));
+
+        if ($validator->errors()->has('email')
+            && Doctor::whereRaw('LOWER(email) = ?', [$email])->exists()) {
+            throw new ValidationException(
+                $validator,
+                redirect()->route('doctor.login')
+                    ->withInput(['email' => $email])
+                    ->with('login_message', 'This email ID is already registered. Please log in to continue.')
+            );
+        }
+
+        parent::failedValidation($validator);
     }
 }

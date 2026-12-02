@@ -17,7 +17,7 @@ return new class extends Migration
                 'slides' => json_encode([
                     [
                         'label' => 'Clinical Case',
-                        'icon' => 'fa-solid fa-user-injured',
+                        'icon' => 'fa-solid fa-female',
                         'heading' => 'Clinical case',
                         'focus_text' => 'Interpretation of diminished ovarian reserve in a younger woman with no previous ovarian stimulation and selection of an appropriate fertility management strategy.',
                         'intro_text' => '',

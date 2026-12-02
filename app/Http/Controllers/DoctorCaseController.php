@@ -55,8 +55,40 @@ class DoctorCaseController extends Controller
         $answered = $doctor->responses()
             ->whereHas('question', fn ($query) => $query->where('case_number', $caseNumber)->where('status', 'active'))
             ->count();
+        $isCaseComplete = $total > 0 && $answered >= $total;
 
-        return view('doctor.cases.show', compact('doctor', 'caseStudy', 'slides', 'caseNumber', 'question', 'total', 'answered') + $this->branding());
+        $otherCaseStudy = CaseStudy::where('status', 'active')
+            ->where('case_number', '!=', $caseNumber)
+            ->orderByRaw('CASE WHEN case_number = ? THEN 0 ELSE 1 END', [$caseNumber === 1 ? 2 : 1])
+            ->orderBy('case_number')
+            ->first();
+
+        return view('doctor.cases.show', compact('doctor', 'caseStudy', 'slides', 'caseNumber', 'question', 'total', 'answered', 'isCaseComplete', 'otherCaseStudy') + $this->branding());
+    }
+
+    public function retake(Request $request, int $caseNumber): RedirectResponse
+    {
+        CaseStudy::where('case_number', $caseNumber)
+            ->where('status', 'active')
+            ->firstOrFail();
+
+        $doctor = $request->attributes->get('assessment_doctor');
+        $questionIds = Question::where('case_number', $caseNumber)->pluck('id');
+
+        $doctor->responses()
+            ->where(function ($query) use ($caseNumber, $questionIds): void {
+                $query->where('case_number', $caseNumber)
+                    ->orWhereIn('question_id', $questionIds);
+            })
+            ->delete();
+
+        if ($doctor->selected_case !== $caseNumber) {
+            $doctor->update(['selected_case' => $caseNumber]);
+        }
+
+        $request->session()->put('assessment_case_number', $caseNumber);
+
+        return to_route('doctor.questions')->with('message', "Case {$caseNumber} assessment is ready to retake.");
     }
 
     private function branding(): array

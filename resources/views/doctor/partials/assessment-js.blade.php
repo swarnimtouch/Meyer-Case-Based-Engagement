@@ -8,6 +8,22 @@
     const hasModeratorBrief = Boolean(moderatorStage);
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
+    function configureCompletion(nextCase) {
+        const message = document.getElementById('complete-message');
+        const button = document.getElementById('thankYouOkBtn');
+        if (!message || !button) return;
+
+        if (nextCase) {
+            message.innerHTML = '<p>Thank you for submitting your response. Please proceed to the next case study.</p>';
+            button.textContent = 'Next Case';
+            button.href = nextCase.url;
+        } else {
+            message.innerHTML = '<p style="margin-bottom:10px">Thank you for completing the case-based questions and submitting your responses.</p><p style="margin-bottom:10px">Your participation and valuable insights contribute to meaningful clinical learning and knowledge sharing.</p><p>We appreciate your time and commitment.</p>';
+            button.textContent = 'OK';
+            button.href = @json(route('doctors.create'));
+        }
+    }
+
     function esc(value) {
         return String(value ?? '')
             .replace(/&/g, '&amp;')
@@ -109,6 +125,7 @@
                 }
 
                 if (data.is_complete) {
+                    configureCompletion(data.next_case || null);
                     if (qaStageWrap) {
                         qaStageWrap.hidden = true;
                         qaStageWrap.style.display = 'none';

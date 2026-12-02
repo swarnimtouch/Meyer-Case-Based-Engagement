@@ -16,11 +16,102 @@ class DoctorRegistrationTest extends TestCase
             ->assertOk()
             ->assertSee('Doctor Registration')
             ->assertSee('Doctor Email ID')
+            ->assertSee('Login Here')
+            ->assertSee(route('doctor.login'), false)
             ->assertSee('fertivision_logo.png')
             ->assertSee('ifs_logo.png')
             ->assertSee('logo.png')
             ->assertSee('id="city" name="city" type="text"', false)
             ->assertDontSee('name="password"', false);
+    }
+
+    public function test_registered_doctor_can_login_again_with_email_only(): void
+    {
+        $doctor = Doctor::create([
+            'name' => 'Dr. Return User',
+            'degree' => 'MD',
+            'mobile_number' => '9876543211',
+            'email' => 'return@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('doctor.login'))
+            ->assertOk()
+            ->assertSee('Doctor Login')
+            ->assertSee('Doctor Email ID')
+            ->assertSee('name="email"', false)
+            ->assertDontSee('name="password"', false);
+
+        $this->post(route('doctor.login.store'), ['email' => 'RETURN@example.com'])
+            ->assertRedirect(route('doctor.cases'))
+            ->assertSessionHas('assessment_doctor_id', $doctor->id);
+
+        $this->assertNotNull($doctor->fresh()->last_login_at);
+    }
+
+    public function test_duplicate_registration_redirects_to_login_with_email_prefilled(): void
+    {
+        Doctor::create([
+            'name' => 'Dr. Existing',
+            'degree' => 'MD',
+            'mobile_number' => '9876543213',
+            'email' => 'existing@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+            'is_active' => true,
+        ]);
+
+        $this->post(route('doctors.store'), [
+            'name' => 'Dr. Existing Again',
+            'degree' => 'MD',
+            'mobile_number' => '9876543214',
+            'email' => 'EXISTING@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+        ])
+            ->assertRedirect(route('doctor.login'))
+            ->assertSessionHasInput('email', 'existing@example.com')
+            ->assertSessionHas('login_message', 'This email ID is already registered. Please log in to continue.');
+
+        $this->get(route('doctor.login'))
+            ->assertOk()
+            ->assertSee('value="existing@example.com"', false)
+            ->assertSee('This email ID is already registered. Please log in to continue.');
+
+        $this->assertSame(1, Doctor::where('email', 'existing@example.com')->count());
+    }
+
+    public function test_unknown_or_inactive_doctor_cannot_login(): void
+    {
+        Doctor::create([
+            'name' => 'Dr. Inactive',
+            'degree' => 'MD',
+            'mobile_number' => '9876543212',
+            'email' => 'inactive@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+            'is_active' => false,
+        ]);
+
+        $this->from(route('doctor.login'))
+            ->post(route('doctor.login.store'), ['email' => 'inactive@example.com'])
+            ->assertRedirect(route('doctor.login'))
+            ->assertSessionHasErrors(['email' => 'This doctor account is inactive. Please contact the administrator.'])
+            ->assertSessionMissing('assessment_doctor_id');
+
+        $this->from(route('doctor.login'))
+            ->post(route('doctor.login.store'), ['email' => 'missing@example.com'])
+            ->assertRedirect(route('doctor.login'))
+            ->assertSessionHasErrors(['email' => 'This email ID is not registered. Please register first.'])
+            ->assertSessionMissing('assessment_doctor_id');
+
+        $this->get(route('doctor.login'))
+            ->assertOk()
+            ->assertSee('class="login-error" role="alert"', false)
+            ->assertSee('This email ID is not registered. Please register first.')
+            ->assertSee('value="missing@example.com"', false);
     }
 
     public function test_valid_doctor_details_are_saved(): void

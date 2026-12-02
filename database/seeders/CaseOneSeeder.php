@@ -18,7 +18,7 @@ class CaseOneSeeder extends Seeder
                 'slides' => [
                     [
                         'label' => 'Patient Profile',
-                        'icon' => 'fa-solid fa-user-injured',
+                        'icon' => 'fa-solid fa-female',
                         'heading' => 'Patient profile',
                         'focus_text' => 'Interpretation of diminished ovarian reserve in a younger woman without previous ovarian stimulation and selection of an appropriate fertility management strategy.',
                         'intro_text' => '',

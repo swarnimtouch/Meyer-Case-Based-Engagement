@@ -50,6 +50,9 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('id="backToCasesBtn"', false)
             ->assertSee('<i class="fa-solid fa-arrow-left"></i>', false)
             ->assertDontSee('fa-folder-open')
+            ->assertSee('class="case-section-woman-icon"', false)
+            ->assertDontSee('fa-solid fa-user-injured')
+            ->assertSee('View Case Study 2')
             ->assertSee('CASE 1: Diminished Ovarian Reserve in a Young Woman Before Her First IVF Cycle')
             ->assertSee('Patient profile')
             ->assertSee('Relevant clinical details:')
@@ -94,6 +97,7 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('MCQ 1')
             ->assertSee('POSEIDON classification')
             ->assertSee('<span id="qaSubmitLabel">Next</span>', false)
+            ->assertSee('View Case Study 2')
             ->assertDontSee('<span id="qaSubmitLabel">Submit Answer</span>', false)
             ->assertDontSee('Hidden question');
 
@@ -146,7 +150,10 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('body:has(#thankYouBanner.visible) .register-card.case-card', false)
             ->assertSee('class="success-banner visible"', false)
             ->assertSee('Thank You, Dr. Test')
-            ->assertSee(route('doctors.create'), false);
+            ->assertSee('Thank you for submitting your response. Please proceed to the next case study.')
+            ->assertSee('Next Case')
+            ->assertSee(route('doctor.case.show', 2), false)
+            ->assertSessionHas('assessment_doctor_id', $doctor->id);
     }
 
     public function test_case_two_content_multitable_mcqs_and_open_ended_flow(): void
@@ -161,6 +168,9 @@ class PortalWorkflowTest extends TestCase
             ->get(route('doctor.case.show', 2))
             ->assertOk()
             ->assertSee('CASE 2: Unexpected Poor Ovarian Response Despite Apparently Adequate Ovarian Reserve')
+            ->assertSee('class="case-section-woman-icon"', false)
+            ->assertDontSee('fa-solid fa-user-injured')
+            ->assertSee('View Case Study 1')
             ->assertSee('Before IVF 1')
             ->assertSee('Before IVF 2')
             ->assertSee('Current')
@@ -224,6 +234,13 @@ class PortalWorkflowTest extends TestCase
             ->postJson(route('doctor.questions.store', $openEnded), ['answer' => 'POSEIDON Group 1a suboptimal responder.'])
             ->assertOk()
             ->assertJson(['answered' => 4, 'total' => 4, 'is_complete' => true]);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 2])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee('Thank you for submitting your response. Please proceed to the next case study.')
+            ->assertSee('Next Case')
+            ->assertSee(route('doctor.case.show', 1), false);
 
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
         $this->actingAs($admin)->get(route('admin.doctors.index'))
@@ -294,6 +311,7 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('id="doctorCaseFilter"', false)
             ->assertSee('dataTables.responsive.min.js')
             ->assertSee('Registered At')
+            ->assertSee('Last Login At')
             ->assertSee('Showing 0 to 0 of 0 doctors')
             ->assertSee('sweetalert2@11')
             ->assertDontSee('<th>Type</th>', false);
@@ -321,7 +339,8 @@ class PortalWorkflowTest extends TestCase
         $sheet = $workbook->getActiveSheet();
         $headers = $sheet->rangeToArray('A1:'.$sheet->getHighestColumn().'1')[0];
         $this->assertContains('Registered At (IST)', $headers);
-        $this->assertSame('Registered At (IST)', end($headers));
+        $this->assertContains('Last Login At (IST)', $headers);
+        $this->assertSame('Last Login At (IST)', end($headers));
         $this->assertNotContains('Correct Answer', $headers);
         $this->assertNotContains('Answered At (IST)', $headers);
         $this->assertNotContains('Result', $headers);
@@ -330,12 +349,17 @@ class PortalWorkflowTest extends TestCase
         unlink($temporaryFile);
     }
 
-    public function test_admin_login_page_renders_without_doctor_login_route(): void
+    public function test_admin_and_doctor_login_pages_are_separate(): void
     {
         $this->get(route('admin.login'))
             ->assertOk()
             ->assertSee('Admin Portal Login')
             ->assertDontSee('doctor.login');
+
+        $this->get(route('doctor.login'))
+            ->assertOk()
+            ->assertSee('Doctor Login')
+            ->assertDontSee('Admin Portal Login');
     }
 
     public function test_doctor_registration_time_is_displayed_in_ist(): void
@@ -350,11 +374,15 @@ class PortalWorkflowTest extends TestCase
             'state' => 'West Bengal',
             'is_active' => true,
         ]);
-        $doctor->forceFill(['created_at' => '2026-12-01 00:30:00'])->saveQuietly();
+        $doctor->forceFill([
+            'created_at' => '2026-12-01 00:30:00',
+            'last_login_at' => '2026-12-02 04:00:00',
+        ])->saveQuietly();
 
         $this->actingAs($admin)->get(route('admin.doctors.index'))
             ->assertOk()
-            ->assertSee('01 Dec 2026, 06:00 AM IST');
+            ->assertSee('01 Dec 2026, 06:00 AM IST')
+            ->assertSee('02 Dec 2026, 09:30 AM IST');
     }
 
     public function test_user_responses_are_hidden_until_view_responses_is_clicked(): void
@@ -390,7 +418,8 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('Collapsed response answer');
 
         $html = $response->getContent();
-        $this->assertLessThan(strpos($html, '<th>Action</th>'), strpos($html, '<th>Registered At</th>'));
+        $this->assertLessThan(strpos($html, '<th>Last Login At</th>'), strpos($html, '<th>Registered At</th>'));
+        $this->assertLessThan(strpos($html, '<th>Action</th>'), strpos($html, '<th>Last Login At</th>'));
     }
 
     public function test_excel_export_uses_questions_as_headers_and_answers_as_values(): void
@@ -435,7 +464,8 @@ class PortalWorkflowTest extends TestCase
         $this->assertContains('Case', $headers);
         $this->assertContains('Export question one', $headers);
         $this->assertContains('Export question two', $headers);
-        $this->assertSame('Registered At (IST)', end($headers));
+        $this->assertContains('Registered At (IST)', $headers);
+        $this->assertSame('Last Login At (IST)', end($headers));
         $this->assertNotContains('Correct Answer', $headers);
         $this->assertNotContains('Answered At (IST)', $headers);
         $this->assertSame(2, $sheet->getHighestRow());
@@ -506,6 +536,97 @@ class PortalWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('type="checkbox"', false)
             ->assertSee('Submit Answer');
+    }
+
+    public function test_completed_case_can_be_retaken_without_removing_other_case_answers(): void
+    {
+        $doctor = Doctor::create([
+            'name' => 'Dr. Retake',
+            'degree' => 'MD',
+            'mobile_number' => '9876543299',
+            'email' => 'retake@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+            'selected_case' => 1,
+            'is_active' => true,
+        ]);
+
+        $caseOneQuestions = Question::where('case_number', 1)->where('status', 'active')->get();
+        $caseTwoQuestion = Question::where('case_number', 2)->where('status', 'active')->firstOrFail();
+
+        foreach ($caseOneQuestions as $question) {
+            DoctorResponse::create([
+                'doctor_id' => $doctor->id,
+                'question_id' => $question->id,
+                'case_number' => 1,
+                'answer' => ['Previous answer'],
+                'answered_at' => now(),
+            ]);
+        }
+
+        $caseTwoResponse = DoctorResponse::create([
+            'doctor_id' => $doctor->id,
+            'question_id' => $caseTwoQuestion->id,
+            'case_number' => 2,
+            'answer' => ['Keep this answer'],
+            'answered_at' => now(),
+        ]);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id])
+            ->get(route('doctor.case.show', 1))
+            ->assertOk()
+            ->assertSee('Retake Assessment')
+            ->assertSee(route('doctor.case.retake', 1), false);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->post(route('doctor.case.retake', 1))
+            ->assertRedirect(route('doctor.questions'))
+            ->assertSessionHas('assessment_doctor_id', $doctor->id)
+            ->assertSessionHas('assessment_case_number', 1);
+
+        $this->assertSame(0, DoctorResponse::where('doctor_id', $doctor->id)->where('case_number', 1)->count());
+        $this->assertDatabaseHas('doctor_responses', ['id' => $caseTwoResponse->id]);
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 1])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee($caseOneQuestions->first()->question_text)
+            ->assertSee('Question 1 of '.$caseOneQuestions->count());
+    }
+
+    public function test_finishing_both_cases_shows_final_message_and_ok_returns_to_registration(): void
+    {
+        $doctor = Doctor::create([
+            'name' => 'Dr. Both Complete',
+            'degree' => 'MD',
+            'mobile_number' => '9876543288',
+            'email' => 'both-complete@example.com',
+            'city' => 'Delhi',
+            'state' => 'Delhi',
+            'selected_case' => 2,
+            'is_active' => true,
+        ]);
+
+        $questions = Question::whereIn('case_number', [1, 2])
+            ->where('status', 'active')
+            ->get();
+
+        foreach ($questions as $question) {
+            DoctorResponse::create([
+                'doctor_id' => $doctor->id,
+                'question_id' => $question->id,
+                'case_number' => $question->case_number,
+                'answer' => ['Completed answer'],
+                'answered_at' => now(),
+            ]);
+        }
+
+        $this->withSession(['assessment_doctor_id' => $doctor->id, 'assessment_case_number' => 2])
+            ->get(route('doctor.questions'))
+            ->assertOk()
+            ->assertSee('Thank you for completing the case-based questions and submitting your responses.')
+            ->assertSee('We appreciate your time and commitment.')
+            ->assertSee('id="thankYouOkBtn" href="'.route('doctors.create').'">OK</a>', false);
     }
 
     public function test_case_questions_are_filtered_by_case_number_and_shown_in_admin_table(): void

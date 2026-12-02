@@ -83,16 +83,17 @@ class DoctorController extends Controller
             $questions->map(fn (Question $question) => $question->question_title
                 ? $question->question_title.' - '.$question->question_text
                 : $question->question_text)->all(),
-            ['Registered At (IST)'],
+            ['Registered At (IST)', 'Last Login At (IST)'],
         );
         foreach ($headers as $index => $header) {
             $column = Coordinate::stringFromColumnIndex($index + 1);
             $sheet->setCellValueExplicit($column.'1', $this->excelSafe($header), DataType::TYPE_STRING);
         }
 
-        $registeredAtColumnIndex = count($headers);
+        $registeredAtColumnIndex = count($headers) - 1;
         $registeredAtColumn = Coordinate::stringFromColumnIndex($registeredAtColumnIndex);
-        $lastColumn = $registeredAtColumn;
+        $lastLoginAtColumn = Coordinate::stringFromColumnIndex(count($headers));
+        $lastColumn = $lastLoginAtColumn;
 
         $row = 2;
         foreach ($doctors as $doctor) {
@@ -120,6 +121,10 @@ class DoctorController extends Controller
                 $registeredAt = $doctor->created_at->copy()->timezone('Asia/Kolkata');
                 $sheet->setCellValue($registeredAtColumn.$row, Date::PHPToExcel($registeredAt));
             }
+            if ($doctor->last_login_at) {
+                $lastLoginAt = $doctor->last_login_at->copy()->timezone('Asia/Kolkata');
+                $sheet->setCellValue($lastLoginAtColumn.$row, Date::PHPToExcel($lastLoginAt));
+            }
 
             $row++;
         }
@@ -135,6 +140,7 @@ class DoctorController extends Controller
         if ($lastRow >= 2) {
             $sheet->getStyle('A2:'.$lastColumn.$lastRow)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
             $sheet->getStyle($registeredAtColumn.'2:'.$registeredAtColumn.$lastRow)->getNumberFormat()->setFormatCode('dd mmm yyyy, hh:mm AM/PM');
+            $sheet->getStyle($lastLoginAtColumn.'2:'.$lastLoginAtColumn.$lastRow)->getNumberFormat()->setFormatCode('dd mmm yyyy, hh:mm AM/PM');
             if ($questions->isNotEmpty()) {
                 $lastQuestionColumn = Coordinate::stringFromColumnIndex(7 + $questions->count());
                 $sheet->getStyle('H2:'.$lastQuestionColumn.$lastRow)->getAlignment()->setWrapText(true);
@@ -152,6 +158,7 @@ class DoctorController extends Controller
             $sheet->getColumnDimension($column)->setWidth(36);
         }
         $sheet->getColumnDimension($registeredAtColumn)->setWidth(23);
+        $sheet->getColumnDimension($lastLoginAtColumn)->setWidth(23);
 
         $writer = new Xls($spreadsheet);
         $filename = 'doctor-responses-'.now('Asia/Kolkata')->format('Y-m-d').'.xls';

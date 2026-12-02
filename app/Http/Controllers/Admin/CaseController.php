@@ -33,7 +33,7 @@ class CaseController extends Controller
             'slides' => [
                 [
                     'label' => 'Clinical Case',
-                    'icon' => 'fa-solid fa-user-injured',
+                    'icon' => 'fa-solid fa-female',
                     'heading' => 'Clinical case',
                     'focus_text' => '',
                     'intro_text' => '',

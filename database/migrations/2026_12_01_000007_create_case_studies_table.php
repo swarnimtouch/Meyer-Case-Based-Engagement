@@ -32,7 +32,7 @@ return new class extends Migration
                 'slides' => json_encode([
                     [
                         'label' => 'Clinical Case',
-                        'icon' => 'fa-solid fa-user-injured',
+                        'icon' => 'fa-solid fa-female',
                         'heading' => 'Clinical case',
                         'focus_text' => 'Assessment of diminished ovarian reserve and previous poor ovarian response, with individualization of subsequent IVF treatment.',
                         'intro_text' => '',

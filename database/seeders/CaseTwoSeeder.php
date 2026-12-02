@@ -18,7 +18,7 @@ class CaseTwoSeeder extends Seeder
                 'slides' => [
                     [
                         'label' => 'Patient Profile',
-                        'icon' => 'fa-solid fa-user-injured',
+                        'icon' => 'fa-solid fa-female',
                         'heading' => 'Patient profile',
                         'focus_text' => 'Evaluation of repeated poor ovarian response in a relatively young woman with apparently adequate pretreatment ovarian reserve markers.',
                         'intro_text' => '',
