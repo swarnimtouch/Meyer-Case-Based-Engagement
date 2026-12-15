@@ -23,6 +23,7 @@ class DoctorRegistrationTest extends TestCase
             ->assertSee('fertivision_logo.png')
             ->assertSee('ifs_logo.png')
             ->assertSee('logo.png')
+            ->assertSee('meyer/favicon.png')
             ->assertSee('id="city" name="city" type="text"', false)
             ->assertDontSee('name="password"', false);
     }

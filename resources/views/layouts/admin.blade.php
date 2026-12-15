@@ -6,7 +6,7 @@
     @php($siteTitle = \App\Models\SiteSetting::valueFor('project_title', 'Doctor Assessment'))
     @php($siteFavicon = \App\Models\SiteSetting::valueFor('favicon'))
     <title>@yield('title') | {{ $siteTitle }}</title>
-    @if($siteFavicon)<link rel="icon" href="{{ asset('storage/'.$siteFavicon) }}">@endif
+    <link rel="icon" type="image/png" href="{{ $siteFavicon ? asset('storage/'.$siteFavicon) : asset('meyer/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet">
