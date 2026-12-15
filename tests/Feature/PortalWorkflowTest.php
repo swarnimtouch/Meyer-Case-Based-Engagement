@@ -352,7 +352,7 @@ class PortalWorkflowTest extends TestCase
             ->assertSee('status-switch')
             ->assertSee('dataTables.responsive.min.js')
             ->assertSee('Showing 1 to 8 of 8 questions');
-        $this->actingAs($admin)->get(route('admin.settings.edit'))->assertOk()->assertSee('Project title');
+        $this->actingAs($admin)->get(route('admin.settings.edit'))->assertOk()->assertSee('Project title')->assertSee('meyer/favicon.png');
         $export = $this->actingAs($admin)->get(route('admin.responses.export'));
         $export->assertOk()->assertHeader('content-type', 'application/vnd.ms-excel');
         $this->assertStringContainsString('.xls', (string) $export->headers->get('content-disposition'));

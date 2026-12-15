@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Doctor Registration | {{ $projectTitle }}</title>
-    @if($favicon)<link rel="icon" href="{{ asset('storage/'.$favicon) }}">@endif
+    <link rel="icon" type="image/png" href="{{ $favicon ? asset('storage/'.$favicon) : asset('meyer/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet">
